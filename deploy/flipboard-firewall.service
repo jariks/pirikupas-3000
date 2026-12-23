@@ -1,0 +1,17 @@
+[Unit]
+Description=Fence nanobot from the board and this node's Tailscale HTTPS endpoint
+Before=flipboard-web.service
+After=tailscaled.service
+Wants=tailscaled.service
+PartOf=tailscaled.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+Environment=NANOBOT_USER=user
+EnvironmentFile=-/etc/flipboard/firewall.env
+TimeoutStartSec=3min
+ExecStart=/bin/bash /opt/flipboard/deploy/firewall.sh
+
+[Install]
+WantedBy=multi-user.target tailscaled.service

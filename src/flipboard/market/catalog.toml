@@ -1,0 +1,742 @@
+# Market research catalog: the products whose supply, demand and time-to-sell are tracked.
+#
+# Each product is one search on Skelbiu (and optionally Vinted), scanned newest-first about once a day.
+#   query      search keywords sent to the site
+#   match      alternative phrases; a title matches when it has every token of at least one phrase
+#   exclude    tokens that mean a different product (e.g. "pro" for the base model)
+#   price_min  drops cases, spare parts and placeholder prices; price_max drops bundles and other models
+#   category   optional Skelbiu category path to narrow the search
+#   platforms  default ["skelbiu"]; add "vinted" when FLIPBOARD_MARKET_VINTED=1
+#   max_pages  pages of 25 to read (default 12). A scan that ends before the last page cannot tell which
+#              listings left the market, so keep price bands tight enough that a product fits.
+#
+# Scope: resale value roughly 30–1000 €, standardised, easy to ship or hand over. No cars, machinery or farming.
+
+# --- Phones -------------------------------------------------------------------------------------------------
+[[products]]
+key = "iphone-11"
+name = "iPhone 11"
+group = "Phones"
+query = "iphone 11"
+match = ["iphone 11"]
+exclude = ["pro", "max"]
+price_min = 60
+price_max = 350
+
+[[products]]
+key = "iphone-12"
+name = "iPhone 12"
+group = "Phones"
+query = "iphone 12"
+match = ["iphone 12"]
+exclude = ["pro", "max", "mini"]
+price_min = 100
+price_max = 450
+
+[[products]]
+key = "iphone-12-pro"
+name = "iPhone 12 Pro / Pro Max"
+group = "Phones"
+query = "iphone 12 pro"
+match = ["iphone 12 pro"]
+price_min = 150
+price_max = 600
+
+[[products]]
+key = "iphone-13"
+name = "iPhone 13"
+group = "Phones"
+query = "iphone 13"
+match = ["iphone 13"]
+exclude = ["pro", "max", "mini"]
+price_min = 150
+price_max = 550
+
+[[products]]
+key = "iphone-13-pro"
+name = "iPhone 13 Pro / Pro Max"
+group = "Phones"
+query = "iphone 13 pro"
+match = ["iphone 13 pro"]
+price_min = 220
+price_max = 750
+
+[[products]]
+key = "iphone-14"
+name = "iPhone 14 / 14 Plus"
+group = "Phones"
+query = "iphone 14"
+match = ["iphone 14"]
+exclude = ["pro", "max"]
+price_min = 200
+price_max = 650
+
+[[products]]
+key = "iphone-14-pro"
+name = "iPhone 14 Pro / Pro Max"
+group = "Phones"
+query = "iphone 14 pro"
+match = ["iphone 14 pro"]
+price_min = 300
+price_max = 900
+
+[[products]]
+key = "iphone-15"
+name = "iPhone 15 / 15 Plus"
+group = "Phones"
+query = "iphone 15"
+match = ["iphone 15"]
+exclude = ["pro", "max"]
+price_min = 300
+price_max = 800
+
+[[products]]
+key = "iphone-15-pro"
+name = "iPhone 15 Pro / Pro Max"
+group = "Phones"
+query = "iphone 15 pro"
+match = ["iphone 15 pro"]
+price_min = 450
+price_max = 1000
+
+[[products]]
+key = "iphone-16"
+name = "iPhone 16 / 16 Plus"
+group = "Phones"
+query = "iphone 16"
+match = ["iphone 16"]
+exclude = ["pro", "max", "16e"]
+price_min = 400
+price_max = 950
+
+[[products]]
+key = "galaxy-s22"
+name = "Samsung Galaxy S22 / S22+"
+group = "Phones"
+query = "samsung s22"
+match = ["s22"]
+exclude = ["ultra"]
+price_min = 120
+price_max = 450
+
+[[products]]
+key = "galaxy-s23"
+name = "Samsung Galaxy S23 / S23+"
+group = "Phones"
+query = "samsung s23"
+match = ["s23"]
+exclude = ["ultra", "fe"]
+price_min = 200
+price_max = 650
+
+[[products]]
+key = "galaxy-s23-ultra"
+name = "Samsung Galaxy S23 Ultra"
+group = "Phones"
+query = "s23 ultra"
+match = ["s23 ultra"]
+price_min = 350
+price_max = 850
+
+[[products]]
+key = "galaxy-s24"
+name = "Samsung Galaxy S24 / S24+"
+group = "Phones"
+query = "samsung s24"
+match = ["s24"]
+exclude = ["ultra", "fe"]
+price_min = 300
+price_max = 800
+
+[[products]]
+key = "pixel-8"
+name = "Google Pixel 8 / 8 Pro"
+group = "Phones"
+query = "pixel 8"
+match = ["pixel 8"]
+exclude = ["8a"]
+price_min = 200
+price_max = 750
+
+# --- Tablets, laptops, e-readers ----------------------------------------------------------------------------
+[[products]]
+key = "ipad-air"
+name = "iPad Air (4th gen and later)"
+group = "Tablets & laptops"
+query = "ipad air"
+match = ["ipad air"]
+price_min = 180
+price_max = 800
+
+[[products]]
+key = "ipad-mini"
+name = "iPad mini (5th gen and later)"
+group = "Tablets & laptops"
+query = "ipad mini"
+match = ["ipad mini"]
+price_min = 150
+price_max = 650
+
+[[products]]
+key = "ipad-pro-11"
+name = "iPad Pro 11\""
+group = "Tablets & laptops"
+query = "ipad pro 11"
+match = ["ipad pro 11"]
+price_min = 250
+price_max = 1000
+
+[[products]]
+key = "macbook-air-m1"
+name = "MacBook Air M1"
+group = "Tablets & laptops"
+query = "macbook air m1"
+match = ["macbook air m1"]
+price_min = 300
+price_max = 800
+
+[[products]]
+key = "macbook-air-m2"
+name = "MacBook Air M2"
+group = "Tablets & laptops"
+query = "macbook air m2"
+match = ["macbook air m2"]
+price_min = 450
+price_max = 1000
+
+[[products]]
+key = "macbook-pro-m1"
+name = "MacBook Pro M1 13\""
+group = "Tablets & laptops"
+query = "macbook pro m1"
+match = ["macbook pro m1"]
+exclude = ["max"]
+price_min = 400
+price_max = 1000
+
+[[products]]
+key = "thinkpad-t480"
+name = "Lenovo ThinkPad T480 / T480s"
+group = "Tablets & laptops"
+query = "thinkpad t480"
+match = ["t480", "t480s"]
+price_min = 120
+price_max = 400
+
+[[products]]
+key = "thinkpad-x1-carbon"
+name = "Lenovo ThinkPad X1 Carbon"
+group = "Tablets & laptops"
+query = "thinkpad x1 carbon"
+match = ["x1 carbon"]
+price_min = 150
+price_max = 900
+
+[[products]]
+key = "kindle-paperwhite"
+name = "Kindle Paperwhite"
+group = "Tablets & laptops"
+query = "kindle paperwhite"
+match = ["kindle paperwhite", "paperwhite"]
+price_min = 35
+price_max = 180
+
+# --- Wearables ----------------------------------------------------------------------------------------------
+[[products]]
+key = "apple-watch-se"
+name = "Apple Watch SE"
+group = "Wearables"
+query = "apple watch se"
+match = ["watch se"]
+price_min = 60
+price_max = 300
+
+[[products]]
+key = "apple-watch-series"
+name = "Apple Watch Series 7–10"
+group = "Wearables"
+query = "apple watch series"
+match = ["watch 7", "watch 8", "watch 9", "watch 10", "series 7", "series 8", "series 9", "series 10"]
+exclude = ["ultra", "se"]
+price_min = 100
+price_max = 500
+
+[[products]]
+key = "apple-watch-ultra"
+name = "Apple Watch Ultra / Ultra 2"
+group = "Wearables"
+query = "apple watch ultra"
+match = ["watch ultra"]
+price_min = 300
+price_max = 850
+
+[[products]]
+key = "galaxy-watch"
+name = "Samsung Galaxy Watch 4–7"
+group = "Wearables"
+query = "galaxy watch"
+match = ["galaxy watch"]
+price_min = 50
+price_max = 350
+
+[[products]]
+key = "garmin-fenix"
+name = "Garmin Fenix 6 / 7 / 8"
+group = "Wearables"
+query = "garmin fenix"
+match = ["garmin fenix", "fenix 6", "fenix 7", "fenix 8"]
+price_min = 150
+price_max = 900
+
+[[products]]
+key = "garmin-forerunner"
+name = "Garmin Forerunner 2xx/9xx"
+group = "Wearables"
+query = "garmin forerunner"
+match = ["forerunner"]
+price_min = 80
+price_max = 550
+
+# --- Audio --------------------------------------------------------------------------------------------------
+[[products]]
+key = "airpods-pro-2"
+name = "AirPods Pro 2"
+group = "Audio"
+query = "airpods pro 2"
+match = ["airpods pro 2", "airpods pro 2nd"]
+price_min = 70
+price_max = 260
+
+[[products]]
+key = "airpods-pro-1"
+name = "AirPods Pro (1st gen)"
+group = "Audio"
+query = "airpods pro"
+match = ["airpods pro"]
+exclude = ["2", "2nd", "max"]
+price_min = 40
+price_max = 160
+
+[[products]]
+key = "airpods-4"
+name = "AirPods 3 / 4"
+group = "Audio"
+query = "airpods 4"
+match = ["airpods 4", "airpods 3"]
+exclude = ["pro", "max"]
+price_min = 50
+price_max = 180
+
+[[products]]
+key = "airpods-max"
+name = "AirPods Max"
+group = "Audio"
+query = "airpods max"
+match = ["airpods max"]
+price_min = 200
+price_max = 550
+
+[[products]]
+key = "sony-wh1000xm4"
+name = "Sony WH-1000XM4"
+group = "Audio"
+query = "sony xm4"
+match = ["xm4", "1000xm4"]
+exclude = ["wf"]
+price_min = 80
+price_max = 280
+
+[[products]]
+key = "sony-wh1000xm5"
+name = "Sony WH-1000XM5"
+group = "Audio"
+query = "sony xm5"
+match = ["xm5", "1000xm5"]
+exclude = ["wf"]
+price_min = 140
+price_max = 380
+
+[[products]]
+key = "bose-qc"
+name = "Bose QuietComfort 45 / Ultra"
+group = "Audio"
+query = "bose quietcomfort"
+match = ["bose qc", "bose quietcomfort", "qc45", "qc ultra"]
+exclude = ["earbuds"]
+price_min = 90
+price_max = 400
+
+[[products]]
+key = "jbl-charge"
+name = "JBL Charge 5 / 6"
+group = "Audio"
+query = "jbl charge"
+match = ["jbl charge"]
+price_min = 50
+price_max = 200
+
+[[products]]
+key = "marshall-speaker"
+name = "Marshall Bluetooth speakers"
+group = "Audio"
+query = "marshall"
+match = ["marshall emberton", "marshall stanmore", "marshall acton", "marshall woburn", "marshall kilburn"]
+price_min = 60
+price_max = 450
+
+# --- Gaming -------------------------------------------------------------------------------------------------
+[[products]]
+key = "ps5"
+name = "PlayStation 5 (all versions)"
+group = "Gaming"
+query = "ps5"
+match = ["ps5", "playstation 5"]
+exclude = ["pultelis", "zaidimas", "zaidimai", "portal", "vr2"]
+price_min = 250
+price_max = 650
+
+[[products]]
+key = "ps5-dualsense"
+name = "PS5 DualSense controller"
+group = "Gaming"
+query = "dualsense"
+match = ["dualsense"]
+price_min = 25
+price_max = 120
+
+[[products]]
+key = "ps4-pro"
+name = "PlayStation 4 Pro"
+group = "Gaming"
+query = "ps4 pro"
+match = ["ps4 pro", "playstation 4 pro"]
+price_min = 100
+price_max = 320
+
+[[products]]
+key = "xbox-series-x"
+name = "Xbox Series X"
+group = "Gaming"
+query = "xbox series x"
+match = ["series x"]
+price_min = 220
+price_max = 550
+
+[[products]]
+key = "xbox-series-s"
+name = "Xbox Series S"
+group = "Gaming"
+query = "xbox series s"
+match = ["series s"]
+price_min = 120
+price_max = 320
+
+[[products]]
+key = "switch-oled"
+name = "Nintendo Switch OLED"
+group = "Gaming"
+query = "switch oled"
+match = ["switch oled"]
+price_min = 150
+price_max = 350
+
+[[products]]
+key = "switch-v2"
+name = "Nintendo Switch (standard)"
+group = "Gaming"
+query = "nintendo switch"
+match = ["nintendo switch"]
+exclude = ["oled", "lite", "2", "zaidimas", "zaidimai"]
+price_min = 100
+price_max = 280
+
+[[products]]
+key = "switch-lite"
+name = "Nintendo Switch Lite"
+group = "Gaming"
+query = "switch lite"
+match = ["switch lite"]
+price_min = 70
+price_max = 200
+
+[[products]]
+key = "switch-2"
+name = "Nintendo Switch 2"
+group = "Gaming"
+query = "switch 2"
+match = ["switch 2"]
+price_min = 300
+price_max = 600
+
+[[products]]
+key = "steam-deck"
+name = "Steam Deck (LCD / OLED)"
+group = "Gaming"
+query = "steam deck"
+match = ["steam deck"]
+price_min = 220
+price_max = 700
+
+[[products]]
+key = "meta-quest-3"
+name = "Meta Quest 3 / 3S"
+group = "Gaming"
+query = "quest 3"
+match = ["quest 3", "quest 3s"]
+price_min = 180
+price_max = 600
+
+[[products]]
+key = "meta-quest-2"
+name = "Meta / Oculus Quest 2"
+group = "Gaming"
+query = "quest 2"
+match = ["quest 2"]
+price_min = 90
+price_max = 300
+
+# --- PC parts -----------------------------------------------------------------------------------------------
+[[products]]
+key = "rtx-3060"
+name = "RTX 3060 / 3060 Ti"
+group = "PC parts"
+query = "rtx 3060"
+match = ["3060"]
+exclude = ["kompiuteris", "pc", "nesiojamas", "laptop"]
+price_min = 130
+price_max = 350
+
+[[products]]
+key = "rtx-3070"
+name = "RTX 3070 / 3070 Ti"
+group = "PC parts"
+query = "rtx 3070"
+match = ["3070"]
+exclude = ["kompiuteris", "pc", "nesiojamas", "laptop"]
+price_min = 180
+price_max = 420
+
+[[products]]
+key = "rtx-3080"
+name = "RTX 3080 / 3080 Ti"
+group = "PC parts"
+query = "rtx 3080"
+match = ["3080"]
+exclude = ["kompiuteris", "pc", "nesiojamas", "laptop"]
+price_min = 250
+price_max = 600
+
+[[products]]
+key = "rtx-4060"
+name = "RTX 4060 / 4060 Ti"
+group = "PC parts"
+query = "rtx 4060"
+match = ["4060"]
+exclude = ["kompiuteris", "pc", "nesiojamas", "laptop"]
+price_min = 200
+price_max = 450
+
+[[products]]
+key = "rtx-4070"
+name = "RTX 4070 / Super / Ti"
+group = "PC parts"
+query = "rtx 4070"
+match = ["4070"]
+exclude = ["kompiuteris", "pc", "nesiojamas", "laptop"]
+price_min = 350
+price_max = 850
+
+# --- Cameras & drones ---------------------------------------------------------------------------------------
+[[products]]
+key = "dji-mini"
+name = "DJI Mini 2 / 3 / 4"
+group = "Cameras & drones"
+query = "dji mini"
+match = ["dji mini"]
+price_min = 180
+price_max = 1000
+
+[[products]]
+key = "dji-osmo-pocket"
+name = "DJI Osmo Pocket 3"
+group = "Cameras & drones"
+query = "osmo pocket"
+match = ["osmo pocket", "pocket 3"]
+price_min = 200
+price_max = 600
+
+[[products]]
+key = "gopro"
+name = "GoPro Hero 9–13"
+group = "Cameras & drones"
+query = "gopro hero"
+match = ["gopro 9", "gopro 10", "gopro 11", "gopro 12", "gopro 13",
+         "hero 9", "hero 10", "hero 11", "hero 12", "hero 13", "hero9", "hero10", "hero11", "hero12", "hero13"]
+price_min = 100
+price_max = 450
+
+[[products]]
+key = "sony-a6000"
+name = "Sony A6000-series body/kit"
+group = "Cameras & drones"
+query = "sony a6000"
+match = ["a6000", "a6100", "a6300", "a6400", "a6500", "a6600"]
+price_min = 200
+price_max = 1000
+
+[[products]]
+key = "canon-eos-entry"
+name = "Canon EOS entry DSLR/mirrorless"
+group = "Cameras & drones"
+query = "canon eos"
+match = ["eos 2000d", "eos 4000d", "eos 250d", "eos 800d", "eos m50", "eos r50", "eos r10"]
+price_min = 150
+price_max = 900
+
+[[products]]
+key = "instax"
+name = "Fujifilm Instax cameras"
+group = "Cameras & drones"
+query = "instax"
+match = ["instax"]
+exclude = ["plokstel", "film", "filmas", "kasete", "kasetes"]
+price_min = 30
+price_max = 200
+
+# --- Watches ------------------------------------------------------------------------------------------------
+[[products]]
+key = "casio-gshock"
+name = "Casio G-Shock"
+group = "Watches"
+query = "g-shock"
+match = ["shock", "gshock"]
+price_min = 40
+price_max = 400
+
+[[products]]
+key = "seiko-5"
+name = "Seiko 5 Sports"
+group = "Watches"
+query = "seiko 5"
+match = ["seiko 5", "seiko srpd", "seiko snzf", "seiko snk"]
+price_min = 60
+price_max = 350
+
+[[products]]
+key = "seiko-prospex"
+name = "Seiko Prospex / Turtle / Samurai"
+group = "Watches"
+query = "seiko prospex"
+match = ["prospex", "seiko turtle", "seiko samurai", "seiko srp"]
+price_min = 150
+price_max = 900
+
+[[products]]
+key = "tissot-prx"
+name = "Tissot PRX"
+group = "Watches"
+query = "tissot prx"
+match = ["tissot prx", "prx"]
+price_min = 150
+price_max = 800
+
+[[products]]
+key = "tissot"
+name = "Tissot (other models)"
+group = "Watches"
+query = "tissot"
+match = ["tissot"]
+exclude = ["prx"]
+price_min = 100
+price_max = 1000
+
+[[products]]
+key = "orient"
+name = "Orient (Bambino, Kamasu, Mako)"
+group = "Watches"
+query = "orient laikrodis"
+match = ["orient bambino", "orient kamasu", "orient mako", "orient ray", "orient automatic"]
+price_min = 60
+price_max = 400
+
+[[products]]
+key = "hamilton-khaki"
+name = "Hamilton Khaki"
+group = "Watches"
+query = "hamilton khaki"
+match = ["hamilton khaki", "hamilton"]
+price_min = 250
+price_max = 1000
+
+[[products]]
+key = "citizen-ecodrive"
+name = "Citizen Eco-Drive / Promaster"
+group = "Watches"
+query = "citizen"
+match = ["citizen eco", "citizen promaster", "citizen drive"]
+price_min = 60
+price_max = 500
+
+# --- Home & tools -------------------------------------------------------------------------------------------
+[[products]]
+key = "dyson-stick"
+name = "Dyson V8–V15 stick vacuum"
+group = "Home & tools"
+query = "dyson"
+match = ["dyson v8", "dyson v10", "dyson v11", "dyson v12", "dyson v15", "dyson gen5"]
+price_min = 80
+price_max = 600
+
+[[products]]
+key = "dyson-airwrap"
+name = "Dyson Airwrap / Supersonic"
+group = "Home & tools"
+query = "dyson airwrap"
+match = ["airwrap", "supersonic"]
+price_min = 150
+price_max = 550
+
+[[products]]
+key = "robot-vacuum"
+name = "Roborock / Roomba robot vacuums"
+group = "Home & tools"
+query = "roborock"
+match = ["roborock", "roomba", "dreame"]
+price_min = 80
+price_max = 900
+
+[[products]]
+key = "delonghi-auto"
+name = "De'Longhi bean-to-cup coffee machines"
+group = "Home & tools"
+query = "delonghi kavos aparatas"
+match = ["delonghi magnifica", "delonghi dinamica", "delonghi eletta", "delonghi rivelia", "magnifica"]
+price_min = 120
+price_max = 900
+
+[[products]]
+key = "thermomix"
+name = "Thermomix TM5 / TM6 / TM7"
+group = "Home & tools"
+query = "thermomix"
+match = ["thermomix", "tm6", "tm5", "tm7"]
+price_min = 300
+price_max = 1000
+
+[[products]]
+key = "makita-18v"
+name = "Makita 18V cordless tools"
+group = "Home & tools"
+query = "makita 18v"
+match = ["makita 18v", "makita dhp", "makita ddf", "makita dtd", "makita dga"]
+price_min = 40
+price_max = 500
+
+[[products]]
+key = "xiaomi-scooter"
+name = "Xiaomi electric scooters"
+group = "Home & tools"
+query = "xiaomi paspirtukas"
+match = ["xiaomi paspirtukas", "xiaomi scooter", "xiaomi pro 2", "xiaomi 4 pro", "mi electric scooter"]
+price_min = 120
+price_max = 600

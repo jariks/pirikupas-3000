@@ -1,0 +1,45 @@
+# Shoes: secondary section. Identity is brand + style code + size; authenticity gates the purchase.
+title = "Shoes"
+enabled = false
+identity_fields = ["brand", "model", "style_code", "size_eu"]
+comparable_keys = ["model", "size_eu"]
+conditions = ["deadstock", "like_new", "worn", "beat"]
+hard_flags = ["replica", "fake_risk"]
+
+[thresholds]
+min_profit_abs = 15
+min_profit_pct = 0.0
+min_comps = 5
+min_identity_p = 0.80
+
+[condition_factors]
+deadstock = 1.0
+like_new = 0.9
+worn = 0.7
+beat = 0.4
+
+[costs]
+transport = 4
+packaging = 2
+fee_pct = 0.05
+
+[selling]
+list_markup = 1.05
+reprice_after_days = 10
+reprice_pct = 0.07
+max_days_held = 45
+channels = ["Vinted", "skelbiu.lt"]
+
+[gates]
+buy_checks = ["authenticity"]
+inspection_checklist = ["authenticity", "size_label_matches", "soles_checked"]
+prepare_checks = ["cleaned"]
+min_photos = 6
+
+[questions]
+is_sale = ["sale", "wanted", "service", "swap"]
+condition = ["deadstock", "like_new", "worn", "beat"]
+fake_risk = ["low", "medium", "high"]
+is_replica = ["no", "yes"]
+prepayment_only = ["no", "yes"]
+multiple_items = ["no", "yes"]

@@ -1,0 +1,40 @@
+# LEGO: kept but off by default (local market judged too small). Valuation should use BrickLink EU sold prices.
+title = "LEGO"
+enabled = false
+identity_fields = ["set_number"]
+comparable_keys = ["set_number", "sealed"]
+conditions = ["sealed", "used_complete", "used_incomplete", "bulk"]
+hard_flags = ["missing_pieces", "resealed_risk"]
+
+[thresholds]
+min_profit_abs = 10
+min_profit_pct = 0.0
+min_comps = 3
+
+[condition_factors]
+sealed = 1.0
+used_complete = 0.75
+used_incomplete = 0.5
+bulk = 0.4
+
+[costs]
+transport = 3
+packaging = 2
+fee_pct = 0.03
+
+[selling]
+max_days_held = 60
+reprice_after_days = 10
+reprice_pct = 0.05
+channels = ["skelbiu.lt", "Vinted", "BrickLink"]
+
+[gates]
+inspection_checklist = ["pieces_counted", "minifigs_present"]
+prepare_checks = ["cleaned"]
+min_photos = 4
+
+[questions]
+is_sale = ["sale", "wanted", "service", "swap"]
+condition = ["sealed", "used_complete", "used_incomplete", "bulk"]
+prepayment_only = ["no", "yes"]
+multiple_items = ["no", "yes"]

@@ -1,0 +1,19 @@
+[Unit]
+Description=Flipboard board (human UI on 127.0.0.1:8000) and agent MCP (127.0.0.1:8001)
+After=network-online.target flipboard-firewall.service
+Requires=flipboard-firewall.service
+
+[Service]
+User=flipboard
+EnvironmentFile=/etc/flipboard/env
+WorkingDirectory=/opt/flipboard
+ExecStart=/opt/flipboard/.venv/bin/flipboard web --host 127.0.0.1 --port 8000 --agent-port 8001
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/flipboard
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

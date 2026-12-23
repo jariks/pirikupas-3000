@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2128">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pirikupas">
+<link rel="manifest" href="/static/manifest.webmanifest?v={{ asset_v }}">
+<link rel="apple-touch-icon" href="/static/icon-192.png?v={{ asset_v }}">
+<title>Pirikupas 3000{% if tab %} · {{ tab.name }}{% endif %}</title>
+<link rel="icon" href="/static/platforms/skelbiu.ico">
+<link rel="stylesheet" href="/static/board.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/larp.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/mobile.css?v={{ asset_v }}">
+<script>if (localStorage.getItem("pirikupas-larp") === "1") document.documentElement.classList.add("larp");</script>
+<script src="/static/htmx.min.js?v={{ asset_v }}"></script>
+<script src="/static/Sortable.min.js?v={{ asset_v }}"></script>
+</head>
+<body data-tab="{{ tab.id if tab else '' }}">
+<header>
+  <div class="brand">Pirikupas 3000</div>
+  <nav class="tabs">
+    {% for t in tabs %}
+      <span class="tab {{ 'active' if tab and t.id == tab.id }}">
+        <a href="/?tab={{ t.id }}" title="Rules: {{ sections[t.section].title if t.section in sections else t.section }}">{{ t.name }}</a>
+        {% if tab and t.id == tab.id %}
+          <button class="icon" title="Rename tab" aria-label="Rename tab" onclick="renameTab({{ t.id }}, {{ t.name|tojson|forceescape }})">✎</button>
+          <button class="icon" title="Delete tab" aria-label="Delete tab" onclick="deleteTab({{ t.id }}, {{ t.name|tojson|forceescape }})">×</button>
+        {% endif %}
+      </span>
+    {% endfor %}
+    <details class="add-tab">
+      <summary title="Add a tab" aria-label="Add a tab">+</summary>
+      <form method="post" action="/tabs" onsubmit="event.preventDefault(); createTab(this)">
+        <label>Name <input name="name" placeholder="Nintendo" required></label>
+        <label>Rules
+          <select name="section">
+            {% for name, s in sections.items() %}<option value="{{ name }}">{{ s.title }}{% if not s.enabled %} (off){% endif %}</option>{% endfor %}
+          </select>
+        </label>
+        <button>Add tab</button>
+      </form>
+    </details>
+  </nav>
+  <details class="new-search">
+    <summary>+ New search</summary>
+    <div class="search-popover">
+    <p class="m-sheet-title m-only">New search</p>
+    <form id="search-form" method="post" action="/search" onsubmit="event.preventDefault(); submitSearch(this)">
+      <input type="hidden" name="tab_id" value="{{ tab.id if tab else '' }}">
+      <label>Keywords <input name="keywords" placeholder="iphone 13" required></label>
+      <label>Where <select name="platform"><option value="skelbiu">Skelbiu</option><option value="vinted">Vinted</option><option value="both">Both</option></select></label>
+      <label>Category <input name="category" placeholder="optional, e.g. kompiuterija/nesiojami-kompiuteriai"></label>
+      <label>Min € <input name="price_min" type="number" min="0" step="1"></label>
+      <label>Max € <input name="price_max" type="number" min="0" step="1"></label>
+      <label>Pages <input name="pages" type="number" min="1" max="10" value="3"></label>
+      <label class="check"><input type="checkbox" name="only_new"> Only new</label>
+      <label class="check"><input type="checkbox" name="save_as_watch"> Repeat every <input name="every_minutes" type="number" value="30" min="15" class="tiny"> min</label>
+      <button>Start search</button>
+    </form>
+    {% if watches %}
+      <h4>Watches in this tab</h4>
+      <ul class="watches">
+        {% for w in watches %}
+          <li><img class="platform" width="12" height="12" src="/static/platforms/{{ w.params.platform or 'skelbiu' }}.ico" alt="">{{ w.params.keywords or w.params.category }}
+            <small>{% if w.params.price_min %}{{ w.params.price_min|int }}{% endif %}–{% if w.params.price_max %}{{ w.params.price_max|int }}{% endif %} € · every {{ w.every_minutes }} min</small>
+            <button class="icon" title="Remove watch" aria-label="Remove watch" onclick="deleteWatch({{ w.id }})">×</button></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    </div>
+  </details>
+  <a class="settings-link" href="/market">📈 Market</a>
+  <a class="settings-link" href="/settings">⚙ Settings</a>
+  <button class="larp-toggle secondary" type="button" aria-pressed="false" title="LARP mode: space-station skin, same functions" onclick="toggleLarp(this)">◌ LARP</button>
+</header>
+<div id="status" hx-get="/status-bar" hx-trigger="every 5s" hx-swap="innerHTML">{% include "_status.html" %}</div>
+<nav id="m-stages" class="m-stages m-only" aria-label="Stages" hidden></nav>
+<main id="board" hx-get="/board?tab={{ tab.id if tab else '' }}" hx-trigger="refresh-board from:body" hx-swap="innerHTML">
+  {% include "_board.html" %}
+</main>
+<aside id="panel" class="panel hidden" role="dialog" aria-label="Card details" tabindex="-1"></aside>
+<div id="toast" class="toast hidden"></div>
+<div id="m-backdrop" class="m-backdrop m-only" hidden></div>
+<nav class="m-nav m-only" aria-label="Main">
+  <a id="m-top" href="/?tab={{ tab.id if tab else '' }}" aria-current="page"><span class="m-ico">▦</span>Board</a>
+  <button type="button" data-m-sheet=".new-search" aria-expanded="false"><span class="m-ico">🔎</span>Search</button>
+  <button type="button" id="m-attention"><span class="m-ico">🔔</span>Alerts<span class="m-count" hidden></span></button>
+  <a href="/market"><span class="m-ico">📈</span>Market</a>
+  <a href="/settings"><span class="m-ico">⚙</span>Settings</a>
+</nav>
+<script src="/static/board.js?v={{ asset_v }}"></script>
+<script src="/static/larp.js?v={{ asset_v }}"></script>
+<script src="/static/mobile.js?v={{ asset_v }}"></script>
+</body>
+</html>

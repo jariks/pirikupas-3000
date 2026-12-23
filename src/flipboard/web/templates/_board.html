@@ -1,0 +1,72 @@
+{% set h = health %}
+<section class="health">
+  <span title="last successful search">Scan: {{ h.last_scan or 'never' }}</span>
+  <span>Chat check: {{ h.last_chat_check or 'not connected' }}</span>
+  <span class="{{ 'bad' if h.parse_errors_24h }}">Parse errors 24h: {{ h.parse_errors_24h }}</span>
+  <span class="{{ 'bad' if h.decision_failures_24h }}">Decision failures 24h: {{ h.decision_failures_24h }}</span>
+  <span class="{{ 'bad' if h.outbox_backlog > 5 }}">Outbox: {{ h.outbox_backlog }}</span>
+  <span>Model calls today: {% for p, v in h.model_calls_today.items() %}{{ p }} {{ v.calls }}{% if v.failures %} ({{ v.failures }} failed){% endif %} {% else %}0{% endfor %}</span>
+  {% for a in h.alerts_24h if not a.kind.startswith('status:') %}<span class="bad" title="{{ a.at }}">⚠ {{ a.kind }}: {{ a.message[:80] }}</span>{% endfor %}
+</section>
+<section class="stats">
+  <div><b>{{ stats.money_tied_up|round|int }} €</b><small>tied up</small></div>
+  <div><b>{{ stats.realised_profit_this_month|round|int }} €</b><small>profit this month ({{ stats.sold_this_month }} sold)</small></div>
+  <div><b>{{ '%.0f%%'|format(stats.roi_this_month * 100) if stats.roi_this_month is not none else '–' }}</b><small>ROI</small></div>
+  <div><b>{{ stats.avg_days_held if stats.avg_days_held is not none else '–' }}</b><small>avg days held</small></div>
+  <div><b>{{ stats.avg_profit_gap if stats.avg_profit_gap is not none else '–' }}</b><small>real − predicted profit</small></div>
+  <div class="jobs">
+    {% for j in jobs[:4] %}
+      <span class="job {{ j.status }}" title="{{ j.error or '' }}">{{ j.params.keywords or j.params.category }} · {{ j.status }}{% if j.status == 'done' %} · {{ j.found }} found, {{ j.new }} new{% endif %}</span>
+    {% endfor %}
+  </div>
+</section>
+
+{% if proposals or delist or chat_attention %}
+<section class="attention">
+  {% for x in chat_attention %}
+    <div class="banner {{ x.level }}"><a href="#" onclick="openCard({{ x.card_id }});return false">#{{ x.card_id }}</a> {{ x.text }}
+      <button class="dismiss" title="Dismiss" aria-label="Dismiss" onclick="dismissBanner('{{ x.key }}', this)">✕</button></div>
+  {% endfor %}
+  {% for t in delist %}
+    <div class="banner red">Remove listing on <b>{{ t.channel }}</b> (card #{{ t.card_id }}) <a href="{{ t.url }}" target="_blank" rel="noopener">open</a>
+      <button onclick="act('/delist/{{ t.id }}/confirm')">Removed</button></div>
+  {% endfor %}
+  {% for p in proposals %}
+    <div class="banner">Proposal from {{ p.source }}{% if p.card_id %} on <a href="#" onclick="openCard({{ p.card_id }});return false">#{{ p.card_id }}</a>{% endif %}:
+      <b>{{ p.action }}</b> {{ p.params|tojson }} — {{ p.reason }}
+      <button onclick="act('/proposal/{{ p.id }}/accept')">Accept</button>
+      <button class="secondary" onclick="act('/proposal/{{ p.id }}/reject')">Reject</button></div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="lanes">
+{% for lane, lane_title, stages in lanes %}
+  <div class="lane">
+    <h2>{{ lane_title }}</h2>
+    <div class="columns">
+    {% for st in stages %}
+      <div class="column {{ 'human' if st in human_stages }}" data-stage="{{ st }}">
+        <h3>{{ LABEL[st] }} <span class="count">{{ by_stage[st]|length }}</span></h3>
+        <div class="col-body" data-stage="{{ st }}">
+          {% for c in by_stage[st] %}{% include "_card.html" %}{% endfor %}
+        </div>
+        {% if by_stage[st]|length > 60 %}<button class="more secondary" onclick="showAll(this)">+{{ by_stage[st]|length - 60 }} more</button>{% endif %}
+      </div>
+    {% endfor %}
+    </div>
+  </div>
+{% endfor %}
+</section>
+
+<section class="collapsed">
+{% for st, cards in collapsed.items() %}
+  <details data-stage="{{ st }}">
+    <summary>{{ LABEL[st] }} ({{ counts.get(st, 0) }})</summary>
+    <p class="hint">Showing <span class="shown">{{ cards|length }}</span> of {{ counts.get(st, 0) }}{% if counts.get(st, 0) > cards|length %} · <button class="more secondary" onclick="showAll(this)">Show all</button>{% endif %}</p>
+    <table>
+      {% include "_rows.html" %}
+    </table>
+  </details>
+{% endfor %}
+</section>

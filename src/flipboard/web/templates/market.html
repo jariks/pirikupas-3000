@@ -1,0 +1,130 @@
+{% set page_title = "Market" %}{% macro num(v, suffix="", digits=None) %}{% if v is none %}–{% elif digits is not none %}{{ "%.*f"|format(digits, v) }}{{ suffix }}{% else %}{{ v }}{{ suffix }}{% endif %}{% endmacro %}
+{% macro pct(v) %}{% if v is none %}–{% else %}{{ (v * 100)|round|int }} %{% endif %}{% endmacro %}
+{% macro eur(v) %}{% if v is none %}–{% else %}{{ v|round|int }} €{% endif %}{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2128">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pirikupas">
+<link rel="manifest" href="/static/manifest.webmanifest?v={{ asset_v }}">
+<link rel="apple-touch-icon" href="/static/icon-192.png?v={{ asset_v }}">
+<title>Pirikupas 3000 · {{ page_title }}</title>
+<link rel="stylesheet" href="/static/board.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/larp.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/mobile.css?v={{ asset_v }}">
+<script>if (localStorage.getItem("pirikupas-larp") === "1") document.documentElement.classList.add("larp");</script>
+<script src="/static/htmx.min.js?v={{ asset_v }}"></script>
+</head>
+<body data-tab="">
+<header>
+  <div class="brand">Pirikupas 3000</div>
+  <nav class="tabs">
+    {% for t in tabs %}<span class="tab"><a href="/?tab={{ t.id }}">{{ t.name }}</a></span>{% endfor %}
+  </nav>
+  <a class="settings-link active" href="/market">📈 Market</a>
+  <a class="settings-link" href="/settings">⚙ Settings</a>
+  <button class="larp-toggle secondary" type="button" aria-pressed="false" title="LARP mode: space-station skin, same functions" onclick="toggleLarp(this)">◌ LARP</button>
+</header>
+<main class="market">
+  <h2>Market research</h2>
+  <p class="hint">Which products move fast and leave room for a margin. {{ scanned }} of {{ total }} catalog products
+    scanned so far, about one every two minutes and each once a day; time-to-sell needs a couple of weeks of follow-ups
+    before it is reliable. Window: last {{ window }} days
+    (<a href="?window=14">14</a> · <a href="?window=30">30</a> · <a href="?window=90">90</a>).</p>
+  <div class="market-filters">
+    <button type="button" class="secondary on" data-group="">All</button>
+    {% for g in groups %}<button type="button" class="secondary" data-group="{{ g }}">{{ g }}</button>{% endfor %}
+  </div>
+  <div class="table-wrap">
+  <table class="market">
+    <thead><tr>
+      <th title="Catalog product">Product</th>
+      <th title="How far to trust the row: good ≥ 15 sales over 2+ weeks, ok ≥ 5 over 1+ week">Data</th>
+      <th title="Listings up now (big markets: site total × share of results that really are this product)">Supply</th>
+      <th title="New listings per week">New/wk</th>
+      <th title="Sales per week (big markets: new per week × chance to sell in 30 days)">Sold/wk</th>
+      <th title="Supply ÷ daily sales: days to clear today's stock. Low = demand outruns supply">Days of supply</th>
+      <th title="Median days from posting to sale (Kaplan–Meier, counts listings still up)">Days to sell</th>
+      <th title="Chance a listing sells within 7 days">Sold ≤7d</th>
+      <th title="Chance a listing sells within 30 days">Sold ≤30d</th>
+      <th title="Median ask of listings up now">Ask</th>
+      <th title="Median last ask of sold listings">Sold at</th>
+      <th title="20th percentile of first asks: what a patient buyer finds">Buy at</th>
+      <th title="Sold at − 5 % haggle − buy at − 7 € costs">Margin</th>
+      <th title="Margin × sales per week: flip profit moving through this market weekly">€/wk</th>
+      <th title="Share of listings that cut their price">Price cuts</th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr data-group="{{ r.group }}" class="{{ 'dim' if r.confidence in ('no data', 'incomplete', 'low') }}">
+        <td><a href="/market/{{ r.key }}">{{ r.name }}</a><br><small class="hint">{{ r.group }}</small></td>
+        <td class="text" data-v="{{ {'good': 0, 'ok': 1, 'low': 2, 'incomplete': 3, 'no data': 4}[r.confidence] }}"><span class="conf {{ r.confidence|replace(' ', '-') }}">{{ r.confidence }}</span></td>
+        <td>{{ num(r.supply) }}{% if r.supply_estimated %}<small class="hint">≈</small>{% endif %}</td>
+        <td>{{ num(r.new_per_week) }}</td>
+        <td>{{ num(r.demand_per_week) }}{% if r.demand_estimated %}<small class="hint">≈</small>{% endif %}</td>
+        <td>{{ num(r.days_of_supply) }}</td>
+        <td>{{ num(r.median_days) }}</td>
+        <td data-v="{{ r.p_sold_7d if r.p_sold_7d is not none else '' }}">{{ pct(r.p_sold_7d) }}</td>
+        <td data-v="{{ r.p_sold_30d if r.p_sold_30d is not none else '' }}">{{ pct(r.p_sold_30d) }}</td>
+        <td data-v="{{ r.ask_median if r.ask_median is not none else '' }}">{{ eur(r.ask_median) }}</td>
+        <td data-v="{{ r.sold_median if r.sold_median is not none else '' }}">{{ eur(r.sold_median) }}</td>
+        <td data-v="{{ r.buy_p20 if r.buy_p20 is not none else '' }}">{{ eur(r.buy_p20) }}</td>
+        <td data-v="{{ r.margin if r.margin is not none else '' }}" class="{{ 'pos' if (r.margin or 0) > 0 else 'neg' if r.margin is not none }}">{{ eur(r.margin) }}{% if r.margin_pct is not none %} <small>({{ pct(r.margin_pct) }})</small>{% endif %}</td>
+        <td data-v="{{ r.opportunity_per_week if r.opportunity_per_week is not none else '' }}"><b>{{ eur(r.opportunity_per_week) }}</b></td>
+        <td data-v="{{ r.price_cut_share if r.price_cut_share is not none else '' }}">{{ pct(r.price_cut_share) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <details class="method">
+    <summary>How the numbers are made</summary>
+    <ul>
+      <li><b>Supply</b>: each product is searched newest-first about once a day. When the whole result list fits in
+        the pages read, every listing is counted. For big markets (iPhones) the site's total is scaled by the share of
+        results that really are this model (≈).</li>
+      <li><b>Time to sell</b>: a sample of listings per product (all of them for small markets) is re-opened every
+        3 days. A sold Skelbiu listing says "Parduota per …", the exact time from posting to sale. Listings still up
+        count as "not sold yet" (Kaplan–Meier), so slow sellers are not forgotten.</li>
+      <li><b>Demand</b>: sales per week, or for big markets new listings per week × chance to sell within 30 days (≈).
+        Deleted listings are not counted as sales.</li>
+      <li><b>Margin</b> assumes you buy at the cheap end of the market (20th percentile of first asks) and sell at
+        the typical sold ask minus 5 % haggling and 7 € costs. It does not account for condition, storage size or
+        risk; check the product page before buying.</li>
+    </ul>
+  </details>
+</main>
+<nav class="m-nav m-only" aria-label="Main">
+  <a href="/"><span class="m-ico">▦</span>Board</a>
+  <a href="/market" aria-current="page"><span class="m-ico">📈</span>Market</a>
+  <a href="/settings"><span class="m-ico">⚙</span>Settings</a>
+</nav>
+<script src="/static/larp.js?v={{ asset_v }}"></script>
+<script src="/static/mobile.js?v={{ asset_v }}"></script>
+<script>
+// Click a column header to sort; numbers sort numerically, empty cells last.
+document.querySelectorAll("table.market").forEach((table) => {
+  table.querySelectorAll("th").forEach((th, col) => th.addEventListener("click", () => {
+    const dir = th.dataset.sortDir === "desc" ? "asc" : "desc";
+    table.querySelectorAll("th").forEach((h) => delete h.dataset.sortDir);
+    th.dataset.sortDir = dir;
+    const body = table.tBodies[0];
+    const val = (tr) => { const c = tr.cells[col]; const v = c.dataset.v ?? c.textContent.trim();
+      const n = parseFloat(v); return v === "" || v === "–" ? null : isNaN(n) ? v.toLowerCase() : n; };
+    [...body.rows].sort((a, b) => { const x = val(a), y = val(b);
+      if (x === null) return 1; if (y === null) return -1;
+      return (x < y ? -1 : x > y ? 1 : 0) * (dir === "asc" ? 1 : -1); }).forEach((tr) => body.appendChild(tr));
+  }));
+});
+document.querySelectorAll(".market-filters button[data-group]").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".market-filters button[data-group]").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll("table.market tbody tr").forEach((tr) => {
+    tr.hidden = b.dataset.group !== "" && tr.dataset.group !== b.dataset.group; });
+}));
+</script>
+</body>
+</html>

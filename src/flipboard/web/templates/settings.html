@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2128">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pirikupas">
+<link rel="manifest" href="/static/manifest.webmanifest?v={{ asset_v }}">
+<link rel="apple-touch-icon" href="/static/icon-192.png?v={{ asset_v }}">
+<title>Pirikupas 3000 · Settings</title>
+<link rel="stylesheet" href="/static/board.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/larp.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/mobile.css?v={{ asset_v }}">
+<script>if (localStorage.getItem("pirikupas-larp") === "1") document.documentElement.classList.add("larp");</script>
+<script src="/static/htmx.min.js?v={{ asset_v }}"></script>
+</head>
+<body data-tab="">
+<header>
+  <div class="brand">Pirikupas 3000</div>
+  <nav class="tabs">
+    {% for t in tabs %}<span class="tab"><a href="/?tab={{ t.id }}">{{ t.name }}</a></span>{% endfor %}
+  </nav>
+  <a class="settings-link" href="/market">📈 Market</a>
+  <a class="settings-link active" href="/settings">⚙ Settings</a>
+  <button class="larp-toggle secondary" type="button" aria-pressed="false" title="LARP mode: space-station skin, same functions" onclick="toggleLarp(this)">◌ LARP</button>
+</header>
+<div id="status" hx-get="/status-bar" hx-trigger="load, every 5s" hx-swap="innerHTML"></div>
+<main class="settings">
+  <section>
+    <h2>Models</h2>
+    <p class="hint">Listing checks and drafts go through Codex with your ChatGPT login. If the main model is not
+      available, the fallback is used for 6 hours.{% if active %} In use now: <b>{{ active }}</b>.{% endif %}</p>
+    <form method="post" action="/settings" onsubmit="event.preventDefault(); saveSettings(this)">
+      <label>Main model <input name="codex_model" value="{{ values.codex_model }}"></label>
+      <label>Effort <select name="codex_effort">{% for e in ['low', 'medium', 'high', 'xhigh', 'max'] %}<option {{ 'selected' if values.codex_effort == e }}>{{ e }}</option>{% endfor %}</select></label>
+      <label>Fallback model <input name="codex_fallback_model" value="{{ values.codex_fallback_model }}"></label>
+      <label>Fallback effort <select name="codex_fallback_effort">{% for e in ['low', 'medium', 'high', 'xhigh', 'max'] %}<option {{ 'selected' if values.codex_fallback_effort == e }}>{{ e }}</option>{% endfor %}</select></label>
+      <button>Save</button>
+    </form>
+  </section>
+  <section>
+    <h2>Deal alerts</h2>
+    <p class="hint">When a new listing becomes a candidate and its expected resale price is at least this much above
+      what you would pay, the worker posts it to Discord with a link to the card, where you approve it.</p>
+    <form method="post" action="/settings" onsubmit="event.preventDefault(); saveSettings(this)">
+      <label>Ping when resale is at least (% above price, 0 = off) <input name="deal_alert_markup" type="number" min="0" max="500" value="{{ values.deal_alert_markup }}"></label>
+      <label>Discard found/candidate cards nobody acted on after (hours, 0 = never) <input name="stale_deal_hours" type="number" min="0" max="720" value="{{ values.stale_deal_hours }}"></label>
+      <label>Too good to be true: discard as a possible scam when profit is at least (% of the buy price, 0 = off) <input name="scam_margin_pct" type="number" min="0" max="1000" value="{{ values.scam_margin_pct }}"></label>
+      <label>Your Discord user ID (mentioned in deal pings) <input name="discord_ping_user_id" inputmode="numeric" value="{{ values.discord_ping_user_id }}"></label>
+      <button>Save</button>
+    </form>
+  </section>
+  <section>
+    <h2>Messages</h2>
+    <form method="post" action="/settings" onsubmit="event.preventDefault(); saveSettings(this)">
+      <label>Home city <input name="home_city" value="{{ values.home_city }}"></label>
+      <label>Delivery details for Skelbiu sellers who ship (name, phone, parcel locker or address)
+        <textarea name="delivery_address" rows="3">{{ values.delivery_address }}</textarea></label>
+      <label>New approvals: AI negotiates
+        <select name="auto_negotiate_default"><option value="off" {{ 'selected' if values.auto_negotiate_default != 'on' }}>off (I message)</option><option value="on" {{ 'selected' if values.auto_negotiate_default == 'on' }}>on</option></select></label>
+      <label>Max automatic replies per card <input name="max_auto_messages" type="number" min="1" max="20" value="{{ values.max_auto_messages }}"></label>
+      <p class="hint">Skelbiu sellers elsewhere first get a short message asking whether the item is still available
+        and whether they would ship it. Vinted messages never ask about delivery: Vinted handles address and shipping.
+        The AI only words messages; code sets every price and never goes above a card's offer cap. Buying is always
+        yours.</p>
+      <button>Save</button>
+    </form>
+  </section>
+  <section>
+    <h2>Marketplace logins</h2>
+    <p class="hint">Encrypted on the server with a key kept outside the database. Saved passwords are never shown
+      again; leave the password empty to keep the saved one. When the Skelbiu chat session expires, the worker signs in
+      again with the saved login (at most once every 6 hours). When Vinted is confirmed logged out, the worker signs in
+      once with the saved Vinted login in the server's Chrome (at most every 12 hours); a CAPTCHA, verification code or
+      rejected password stops it and alerts you.</p>
+    <form method="post" action="/settings" onsubmit="event.preventDefault(); saveSettings(this)">
+      <label>Automatic Vinted sign-in
+        <select name="vinted_autologin"><option value="on" {{ 'selected' if values.vinted_autologin == 'on' }}>on (guarded)</option><option value="off" {{ 'selected' if values.vinted_autologin != 'on' }}>off</option></select></label>
+      {% if autologin.at %}<p class="hint">Last attempt {{ autologin.at[:16]|replace('T', ' ') }}: <b>{{ autologin.result }}</b> · {{ autologin.detail }}</p>{% endif %}
+      <button>Save</button>
+    </form>
+    {% for p in platforms %}
+      {% set l = logins[p] %}
+      <form class="login" method="post" action="/settings/login/{{ p }}" onsubmit="event.preventDefault(); saveLogin(this, '{{ p }}')">
+        <h3><img class="platform" width="12" height="12" src="/static/platforms/{{ p }}.ico" alt=""> {{ p|capitalize }}
+          {% if l.has_password %}<small class="ok">saved</small>{% endif %}</h3>
+        <label>{{ "Phone number" if p == "skelbiu" else "Email / username" }} <input name="username" value="{{ l.username }}" autocomplete="off"></label>
+        <label>Password <input name="password" type="password" autocomplete="new-password" placeholder="{{ '•••••••• (saved)' if l.has_password else '' }}"></label>
+        <button>Save</button>
+        {% if l.username or l.has_password %}<button type="button" class="secondary" onclick="deleteLogin('{{ p }}')">Remove</button>{% endif %}
+      </form>
+    {% endfor %}
+  </section>
+</main>
+<div id="toast" class="toast hidden"></div>
+<nav class="m-nav m-only" aria-label="Main">
+  <a href="/"><span class="m-ico">▦</span>Board</a>
+  <a href="/market"><span class="m-ico">📈</span>Market</a>
+  <a href="/settings" aria-current="page"><span class="m-ico">⚙</span>Settings</a>
+</nav>
+<script src="/static/board.js?v={{ asset_v }}"></script>
+<script src="/static/larp.js?v={{ asset_v }}"></script>
+<script src="/static/mobile.js?v={{ asset_v }}"></script>
+</body>
+</html>

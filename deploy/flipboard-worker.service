@@ -1,0 +1,27 @@
+[Unit]
+Description=Flipboard worker (searches, evaluation, drafts, chat, outbox)
+After=network-online.target flipboard-firewall.service
+
+[Service]
+Type=notify
+NotifyAccess=main
+# Five serial 600s evaluations plus fallback, drafting and chat can exceed an hour.
+WatchdogSec=3h
+TimeoutStartSec=2min
+# SIGTERM only the parent so its current Codex/Node subprocess can finish; kill the group on timeout.
+KillMode=mixed
+TimeoutStopSec=20min
+User=flipboard
+EnvironmentFile=/etc/flipboard/env
+WorkingDirectory=/opt/flipboard
+ExecStart=/opt/flipboard/.venv/bin/flipboard worker
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+# Codex auth/state, the legacy publishing registry, and subprocess caches need writes.
+ReadWritePaths=/var/lib/flipboard /home/flipboard/.codex /home/flipboard/.local/share/marketplace-publishing /home/flipboard/.cache
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

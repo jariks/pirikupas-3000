@@ -1,0 +1,18 @@
+[Unit]
+Description=Flipboard online database and media backup
+After=local-fs.target
+
+[Service]
+Type=oneshot
+# Root also reads /etc/flipboard/env; archives contain credentials and stay private.
+User=root
+Environment=HOME=/home/flipboard
+EnvironmentFile=/etc/flipboard/env
+WorkingDirectory=/opt/flipboard
+ExecStart=/opt/flipboard/.venv/bin/flipboard backup
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/flipboard
+PrivateTmp=true
+TimeoutStartSec=30min

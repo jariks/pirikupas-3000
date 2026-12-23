@@ -1,0 +1,365 @@
+# Tech: primary section. Standardised, liquid items whose model fits a fixed list.
+title = "Tech"
+enabled = true
+default_category = ""
+identity_fields = ["model", "storage_gb", "ram_gb"]
+comparable_keys = ["model", "storage_gb"]
+conditions = ["new", "like_new", "good", "worn", "for_parts"]
+hard_flags = ["locked", "for_parts", "stolen_risk", "replica"]
+
+[thresholds]
+min_profit_abs = 20        # €
+min_profit_pct = 0.10      # of expected cost
+min_comps = 5
+min_identity_p = 0.80
+target_percentile = 0.35   # conservative resale estimate
+quick_sale_percentile = 0.15
+ceiling_factor = 0.85      # never value above 85 % of new retail, when retail is known
+
+[condition_factors]
+new = 1.05
+like_new = 1.0
+good = 1.0
+worn = 0.85
+
+[costs]
+transport = 5
+packaging = 2
+fee_pct = 0.0
+
+[selling]
+list_markup = 1.05
+reprice_after_days = 5
+reprice_pct = 0.05
+max_days_held = 21
+channels = ["skelbiu.lt", "FB Marketplace", "ss.lv", "OLX.pl"]
+
+[gates]
+buy_checks = []
+inspection_checklist = ["powers_on", "screen_ok", "battery_checked", "buttons_ports_ok", "not_blacklisted"]
+prepare_checks = ["factory_reset", "account_removed", "cleaned"]
+min_photos = 4
+
+[questions]
+is_sale = ["sale", "wanted", "service", "swap"]
+condition = ["new", "like_new", "good", "worn", "for_parts"]
+lock_status = ["unlocked", "locked", "not_mentioned"]
+is_replica = ["no", "yes"]
+stolen_risk = ["low", "high"]
+prepayment_only = ["no", "yes"]
+multiple_items = ["no", "yes"]
+
+# Model list. `aliases` are matched as token sets against the normalised title; the most specific match wins.
+# Add `retail = <€>` to a model to cap valuations at ceiling_factor × retail.
+# iPhone
+[[models]]
+name = "iPhone 11"
+aliases = ["iphone 11"]
+
+[[models]]
+name = "iPhone 11 Pro"
+aliases = ["iphone 11 pro"]
+
+[[models]]
+name = "iPhone 11 Pro Max"
+aliases = ["iphone 11 pro max"]
+
+[[models]]
+name = "iPhone 12"
+aliases = ["iphone 12"]
+
+[[models]]
+name = "iPhone 12 mini"
+aliases = ["iphone 12 mini"]
+
+[[models]]
+name = "iPhone 12 Pro"
+aliases = ["iphone 12 pro"]
+
+[[models]]
+name = "iPhone 12 Pro Max"
+aliases = ["iphone 12 pro max"]
+
+[[models]]
+name = "iPhone 13"
+aliases = ["iphone 13"]
+
+[[models]]
+name = "iPhone 13 mini"
+aliases = ["iphone 13 mini"]
+
+[[models]]
+name = "iPhone 13 Pro"
+aliases = ["iphone 13 pro"]
+
+[[models]]
+name = "iPhone 13 Pro Max"
+aliases = ["iphone 13 pro max"]
+
+[[models]]
+name = "iPhone 14"
+aliases = ["iphone 14"]
+
+[[models]]
+name = "iPhone 14 Plus"
+aliases = ["iphone 14 plus"]
+
+[[models]]
+name = "iPhone 14 Pro"
+aliases = ["iphone 14 pro"]
+
+[[models]]
+name = "iPhone 14 Pro Max"
+aliases = ["iphone 14 pro max"]
+
+[[models]]
+name = "iPhone 15"
+aliases = ["iphone 15"]
+
+[[models]]
+name = "iPhone 15 Plus"
+aliases = ["iphone 15 plus"]
+
+[[models]]
+name = "iPhone 15 Pro"
+aliases = ["iphone 15 pro"]
+
+[[models]]
+name = "iPhone 15 Pro Max"
+aliases = ["iphone 15 pro max"]
+
+[[models]]
+name = "iPhone 16"
+aliases = ["iphone 16"]
+
+[[models]]
+name = "iPhone 16 Plus"
+aliases = ["iphone 16 plus"]
+
+[[models]]
+name = "iPhone 16 Pro"
+aliases = ["iphone 16 pro"]
+
+[[models]]
+name = "iPhone 16 Pro Max"
+aliases = ["iphone 16 pro max"]
+
+[[models]]
+name = "iPhone 16e"
+aliases = ["iphone 16e"]
+
+[[models]]
+name = "iPhone 17"
+aliases = ["iphone 17"]
+
+[[models]]
+name = "iPhone Air"
+aliases = ["iphone air", "iphone 17 air"]
+
+[[models]]
+name = "iPhone 17 Pro"
+aliases = ["iphone 17 pro"]
+
+[[models]]
+name = "iPhone 17 Pro Max"
+aliases = ["iphone 17 pro max"]
+
+[[models]]
+name = "iPhone SE (2022)"
+aliases = ["iphone se 2022", "iphone se 3"]
+
+[[models]]
+name = "iPhone SE (2020)"
+aliases = ["iphone se 2020", "iphone se 2"]
+
+# MacBook
+[[models]]
+name = "MacBook Air M1"
+aliases = ["macbook air m1"]
+
+[[models]]
+name = "MacBook Pro M1"
+aliases = ["macbook pro m1"]
+
+[[models]]
+name = "MacBook Pro M1 Pro"
+aliases = ["macbook pro m1 pro"]
+
+[[models]]
+name = "MacBook Pro M1 Max"
+aliases = ["macbook pro m1 max"]
+
+[[models]]
+name = "MacBook Air M2"
+aliases = ["macbook air m2"]
+
+[[models]]
+name = "MacBook Air 15 M2"
+aliases = ["macbook air 15 m2"]
+
+[[models]]
+name = "MacBook Pro M2"
+aliases = ["macbook pro m2"]
+
+[[models]]
+name = "MacBook Pro M2 Pro"
+aliases = ["macbook pro m2 pro"]
+
+[[models]]
+name = "MacBook Pro M2 Max"
+aliases = ["macbook pro m2 max"]
+
+[[models]]
+name = "MacBook Air M3"
+aliases = ["macbook air m3"]
+
+[[models]]
+name = "MacBook Air 15 M3"
+aliases = ["macbook air 15 m3"]
+
+[[models]]
+name = "MacBook Pro M3"
+aliases = ["macbook pro m3"]
+
+[[models]]
+name = "MacBook Pro M3 Pro"
+aliases = ["macbook pro m3 pro"]
+
+[[models]]
+name = "MacBook Pro M3 Max"
+aliases = ["macbook pro m3 max"]
+
+[[models]]
+name = "MacBook Air M4"
+aliases = ["macbook air m4"]
+
+[[models]]
+name = "MacBook Air 15 M4"
+aliases = ["macbook air 15 m4"]
+
+[[models]]
+name = "MacBook Pro M4"
+aliases = ["macbook pro m4"]
+
+[[models]]
+name = "MacBook Pro M4 Pro"
+aliases = ["macbook pro m4 pro"]
+
+[[models]]
+name = "MacBook Pro M4 Max"
+aliases = ["macbook pro m4 max"]
+
+# iPad
+[[models]]
+name = "iPad 9"
+aliases = ["ipad 9", "ipad 9th", "ipad 2021"]
+
+[[models]]
+name = "iPad 10"
+aliases = ["ipad 10", "ipad 10th", "ipad 2022"]
+
+[[models]]
+name = "iPad mini 6"
+aliases = ["ipad mini 6"]
+
+[[models]]
+name = "iPad Air 4"
+aliases = ["ipad air 4"]
+
+[[models]]
+name = "iPad Air 5"
+aliases = ["ipad air 5", "ipad air m1"]
+
+[[models]]
+name = "iPad Air M2"
+aliases = ["ipad air m2"]
+
+[[models]]
+name = "iPad Pro M1"
+aliases = ["ipad pro m1"]
+
+[[models]]
+name = "iPad Pro M2"
+aliases = ["ipad pro m2"]
+
+[[models]]
+name = "iPad Pro M4"
+aliases = ["ipad pro m4"]
+
+# AirPods
+[[models]]
+name = "AirPods 2"
+aliases = ["airpods 2"]
+
+[[models]]
+name = "AirPods 3"
+aliases = ["airpods 3"]
+
+[[models]]
+name = "AirPods 4"
+aliases = ["airpods 4"]
+
+[[models]]
+name = "AirPods Pro"
+aliases = ["airpods pro"]
+
+[[models]]
+name = "AirPods Pro 2"
+aliases = ["airpods pro 2"]
+
+[[models]]
+name = "AirPods Pro 3"
+aliases = ["airpods pro 3"]
+
+[[models]]
+name = "AirPods Max"
+aliases = ["airpods max"]
+
+# Consoles
+[[models]]
+name = "PlayStation 5"
+aliases = ["ps5", "playstation 5"]
+
+[[models]]
+name = "PlayStation 5 Slim"
+aliases = ["ps5 slim", "playstation 5 slim"]
+
+[[models]]
+name = "PlayStation 5 Pro"
+aliases = ["ps5 pro", "playstation 5 pro"]
+
+[[models]]
+name = "PlayStation 4 Pro"
+aliases = ["ps4 pro", "playstation 4 pro"]
+
+[[models]]
+name = "Xbox Series X"
+aliases = ["xbox series x"]
+
+[[models]]
+name = "Xbox Series S"
+aliases = ["xbox series s"]
+
+[[models]]
+name = "Nintendo Switch"
+aliases = ["nintendo switch", "switch v2"]
+
+[[models]]
+name = "Nintendo Switch OLED"
+aliases = ["nintendo switch oled", "switch oled"]
+
+[[models]]
+name = "Nintendo Switch Lite"
+aliases = ["nintendo switch lite", "switch lite"]
+
+[[models]]
+name = "Nintendo Switch 2"
+aliases = ["nintendo switch 2", "switch 2"]
+
+[[models]]
+name = "Steam Deck"
+aliases = ["steam deck"]
+
+[[models]]
+name = "Steam Deck OLED"
+aliases = ["steam deck oled"]

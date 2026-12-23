@@ -1,0 +1,104 @@
+{% if resale %}
+<section class="resale">
+  <h3>Resell on Skelbiu &amp; Vinted</h3>
+  <p>Skelbiu uses the original description and photos. Vinted gets a paraphrased description (and your own photos
+    once you add them) so it is not flagged as a duplicate. Suggested price: 15% below the estimated market price
+    {% if resale.payload.market_price %}({{ '%.2f'|format(resale.payload.market_price) }} €){% endif %}.</p>
+  {% if resale.error %}<div class="banner red">Photos could not be saved: {{ resale.error }}</div>{% endif %}
+  {% if resale.status != 'ready' %}
+    <p>{{ 'Saving original photos…' if resale.status == 'preparing' else 'Photos need attention.' }}</p>
+    <button onclick="act('/card/{{ c.id }}/resale/prepare', {{ c.id }})">Retry saving photos</button>
+  {% else %}{% set own = resale.media|selectattr('source','equalto','upload')|list|length %}
+    <p>{{ resale.media|length - own }} original photos saved locally{% if own %}, plus {{ own }} of your own{% endif %}.</p>{% endif %}
+  {% if resale.payload.price and c.real_cost is not none %}<p>Estimated profit at this price:
+    {{ '%.2f'|format(resale.payload.price - c.real_cost - (c.costs_est or 0)) }} € after the recorded purchase cost and estimated selling costs.</p>{% endif %}
+  {% set live_platforms = resale.publications|selectattr('status','equalto','live')|map(attribute='platform')|list %}
+  {% set unsafe = resale.publications|rejectattr('status','in',['blocked','live'])|list %}
+  {% set editable = not unsafe and live_platforms|length < 2 %}
+  {% for pub in resale.publications %}<p><strong>{{ pub.platform|title }}: {{ pub.status }}</strong>{% if pub.url %} · <a href="{{ pub.url }}" target="_blank" rel="noopener">View listing</a>{% endif %}</p>{% if pub.error %}<div class="banner red">{{ pub.error }}</div>{% endif %}{% endfor %}
+  {% if editable %}
+  {% if resale.status == 'ready' %}
+  <form method="post" action="/card/{{ c.id }}/resale/upload" enctype="multipart/form-data" onsubmit="event.preventDefault(); uploadResalePhotos(this, {{ c.id }})">
+    <input type="hidden" name="revision" value="{{ resale.revision }}">
+    <label>Add your own photos (JPEG, PNG or WebP; location data is removed)<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required></label>
+    <button class="secondary">Upload photos</button><small>Save other edits first. Vinted switches to your photos; Skelbiu keeps the originals.</small><div class="errors"></div>
+  </form>
+  {% endif %}
+  <form method="post" action="/card/{{ c.id }}/resale/save" data-resale-editor onsubmit="event.preventDefault(); submitResale(this, {{ c.id }}, 'save')">
+    <input type="hidden" name="revision" value="{{ resale.revision }}">
+    <label>Title (same on both sites)<input name="title" maxlength="50" {{ 'readonly' if live_platforms }} required value="{{ resale.payload.title }}"></label>
+    <label>Price € (same on both sites)<input name="price" type="number" min="0.01" step="0.01" {{ 'readonly' if live_platforms }} required value="{{ resale.payload.price or '' }}"></label>
+    {% for p, label in [('skelbiu','Skelbiu'),('vinted','Vinted')] if p not in live_platforms %}
+      {% set config = resale.payload.platforms[p] %}
+      {% set chosen = resale.photo_order[p] %}
+      <h4>{{ label }}</h4>
+      {% if p == 'skelbiu' %}
+        <label>Description on Skelbiu (original)<textarea name="description" rows="6" required>{{ resale.texts.skelbiu }}</textarea></label>
+      {% else %}
+        {% set vt = resale.payload.get('vinted_text') or {} %}
+        {% if vt.get('status', 'pending') == 'pending' and not resale.texts.vinted %}<p class="muted">Paraphrasing the original description… reopen the card shortly, or paste your own text below.</p>
+        {% elif vt.get('status') == 'error' %}<div class="banner red">Paraphrase failed: {{ vt.error }}. Paste your own text or paraphrase again.</div>
+        {% elif vt.get('status') == 'ready' %}<p class="muted">Paraphrased from the original. Edit or replace it, then save.</p>{% endif %}
+        <label>Description on Vinted<textarea name="vinted:description" rows="6" placeholder="Paste your own text, or wait for the paraphrase">{{ resale.texts.vinted }}</textarea></label>
+      {% endif %}
+      <label>Photos on {{ label }} (tick to use, drag to reorder)</label>
+      <div class="photos resale-photos" data-photo-order="{{ p }}">
+        {% for i in chosen + (range(resale.media|length)|reject('in', chosen)|list) %}
+        <label data-index="{{ i }}"><img src="/card/{{ c.id }}/resale/photo/{{ i }}" alt="Saved photo {{ i + 1 }}" draggable="false"><span><input type="checkbox" name="{{ p }}:photo:{{ i }}" {{ 'checked' if i in chosen }}> <b class="pos"></b> {{ 'Yours' if resale.media[i].get('source') == 'upload' else 'Original' }}</span></label>
+        {% endfor %}
+      </div>
+      <label>Category path (use &gt; between levels)<input name="{{ p }}:category" placeholder="{{ 'Mobile phones' if p == 'vinted' else 'Komunikacijos > Mobilieji telefonai > Apple > iPhone 14 Plus' }}" value="{{ config.category|join(' > ') }}"></label>
+      <label>Condition<select name="{{ p }}:condition"><option value="">Choose…</option>
+        {% for choice in (['Nauja','Naudota'] if p == 'skelbiu' else ['New with tags','New without tags','Very good','Good','Satisfactory','Not fully functional']) %}
+        <option {{ 'selected' if choice == config.condition }}>{{ choice }}</option>{% endfor %}</select></label>
+      {% if p == 'vinted' %}<label>Packed parcel size<select name="{{ p }}:parcel_size"><option value="">Choose after checking the packed size…</option>{% for size in ['Small','Medium','Large'] %}<option {{ 'selected' if size == config.parcel_size }}>{{ size }}</option>{% endfor %}</select></label>{% endif %}
+      {% if config.get('form') %}{% for field in config.form.get('fields', []) if field.id not in ['title','description','price','category','condition','radio-condition','adsName','adsDesciption','adsPrice','adsPhone','adsEmail','ad_hide_phone','location-address','checkMap','approximate','agree-rules-checkbox'] and field.type in ['choice','select-one','text'] %}
+        {% if field.get('options') %}<label>{{ field.label }}<select name="{{ p }}:attr:{{ field.id }}"><option value="">Choose…</option>{% for choice in field.options %}<option {{ 'selected' if choice == config.attributes.get(field.id) }}>{{ choice }}</option>{% endfor %}</select></label>
+        {% elif field.readonly %}<label>{{ field.label }}<input name="{{ p }}:attr:{{ field.id }}" value="{{ config.attributes.get(field.id, '') }}"></label>{% endif %}
+      {% endfor %}{% endif %}
+      {% if config.get('form') %}
+        {% if config.form.get('error') %}<div class="banner red">{{ config.form.error }}</div>
+        {% else %}<p>Account: {{ config.account }}</p><details><summary>Required fields and available choices</summary>
+          {% for field in config.form.get('fields', []) %}<p><strong>{{ field.label or field.name or field.id }}</strong>: {{ field.get('options', [])|join(', ') }}</p>{% endfor %}
+        </details>{% endif %}
+      {% endif %}
+    {% endfor %}
+    <button class="secondary">Save resale details</button><div class="errors"></div>
+  </form>
+  {% if 'vinted' not in live_platforms and (resale.payload.get('vinted_text') or {}).get('status') in ('ready', 'manual', 'error') %}
+  <form method="post" action="/card/{{ c.id }}/resale/paraphrase" onsubmit="event.preventDefault(); if (confirm('Replace the Vinted description with a new paraphrase?')) submitResale(this, {{ c.id }}, 'paraphrase')">
+    <input type="hidden" name="revision" value="{{ resale.revision }}">
+    <button class="secondary">Paraphrase Vinted text again</button><div class="errors"></div>
+  </form>
+  {% endif %}
+  <form method="post" action="/card/{{ c.id }}/resale/check" onsubmit="event.preventDefault(); submitResale(this, {{ c.id }}, 'check')">
+    <input type="hidden" name="revision" value="{{ resale.revision }}">
+    <button class="secondary">Check listing forms</button><small>Save changes first. Checks the accounts and required fields without publishing.</small><div class="errors"></div>
+  </form>
+  <form method="post" action="/card/{{ c.id }}/resale/approve" data-resale-approval onsubmit="event.preventDefault(); submitResale(this, {{ c.id }}, 'approve')">
+    <input type="hidden" name="revision" value="{{ resale.revision }}">
+    <label class="check"><input type="checkbox" name="skelbiu" {{ 'disabled' if 'skelbiu' in live_platforms else 'checked' }}> Publish on Skelbiu</label>
+    <label class="check"><input type="checkbox" name="vinted" {{ 'disabled' if 'vinted' in live_platforms else 'checked' }}> Publish on Vinted</label>
+    <p>Check the description, condition, photos and parcel size before approving.</p>
+    {% if resale.payload.price and c.floor_price and resale.payload.price < c.floor_price %}
+      <label class="check"><input type="checkbox" name="below_floor" required> I approve {{ resale.payload.price }} €, below the {{ '%.2f'|format(c.floor_price) }} € profit floor.</label>
+    {% endif %}
+    <button {{ 'disabled' if resale.status != 'ready' }}>Approve &amp; publish saved details</button><div class="errors"></div>
+  </form>
+  {% else %}
+    <p>Approved price: {{ resale.payload.price }} €. Publication uses the saved details and photos.</p>
+    {% for pub in resale.publications %}
+      {% if pub.status == 'blocked' %}<form method="post" action="/card/{{ c.id }}/resale/retry" onsubmit="event.preventDefault(); submitResale(this, {{ c.id }}, 'retry')"><input type="hidden" name="platform" value="{{ pub.platform }}"><button>Retry {{ pub.platform|title }}</button><div class="errors"></div></form>{% endif %}
+      {% if pub.status == 'uncertain' %}<p>Check your listings before doing anything else. An interrupted submission may have succeeded.</p>
+        <form method="post" action="/card/{{ c.id }}/resale/resolve" onsubmit="event.preventDefault(); submitResale(this, {{ c.id }}, 'resolve')"><input type="hidden" name="platform" value="{{ pub.platform }}"><label>Published listing URL<input name="url" type="url" required></label><button>Confirm existing listing</button><div class="errors"></div></form>
+        <form method="post" action="/card/{{ c.id }}/resale/not_published" onsubmit="event.preventDefault(); submitResale(this, {{ c.id }}, 'not_published')"><input type="hidden" name="platform" value="{{ pub.platform }}">
+          <label class="check"><input type="checkbox" name="checked" required> I checked my {{ pub.platform|title }} listings: this item is not there</label>
+          <button class="secondary">It was not published: let me edit and try again</button><div class="errors"></div></form>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+</section>
+{% elif c.stage in ('bought', 'inspected', 'prepared', 'drafted', 'listed', 'liquidate') %}
+<h3>Resell on Skelbiu &amp; Vinted</h3><p>The worker will prepare a draft and save the original photos.</p>
+<button onclick="act('/card/{{ c.id }}/resale/prepare', {{ c.id }})">Prepare resale draft</button>
+{% endif %}

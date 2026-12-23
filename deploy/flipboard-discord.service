@@ -1,0 +1,19 @@
+[Unit]
+Description=Flipboard Discord buttons (Approve/Dismiss on deal alerts)
+After=network-online.target
+
+[Service]
+User=flipboard
+EnvironmentFile=/etc/flipboard/env
+WorkingDirectory=/opt/flipboard
+ExecStart=/opt/flipboard/.venv/bin/flipboard discord-bot
+# Exits 0 when DISCORD_BOT_TOKEN is unset; any failure restarts it.
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/flipboard
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

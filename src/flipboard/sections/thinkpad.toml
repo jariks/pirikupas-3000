@@ -1,0 +1,414 @@
+# ThinkPad: business laptops. Value follows series + generation + RAM; storage is cheap to swap, so it is not a
+# comparable key. Generation-less titles ("Lenovo T14 i5") match every generation and the decider picks one.
+title = "ThinkPad"
+enabled = true
+default_category = ""
+identity_fields = ["model", "ram_gb", "storage_gb"]
+comparable_keys = ["model"]
+comparable_max_keys = ["ram_gb"]
+ram_max_gb = 64
+conditions = ["new", "like_new", "good", "worn", "for_parts"]
+hard_flags = ["locked", "for_parts", "stolen_risk"]
+
+[thresholds]
+min_profit_abs = 25        # €
+min_profit_pct = 0.12      # of expected cost
+min_comps = 3              # the local market is fragmented across many model/generation pairs
+min_identity_p = 0.80
+target_percentile = 0.30   # lower than tech: fewer comparables, so stay cautious
+quick_sale_percentile = 0.15
+ceiling_factor = 0.85
+
+[condition_factors]
+new = 1.05
+like_new = 1.0
+good = 1.0
+worn = 0.85
+
+[costs]
+transport = 5
+packaging = 3
+fee_pct = 0.0
+
+[selling]
+list_markup = 1.05
+reprice_after_days = 7
+reprice_pct = 0.05
+max_days_held = 30
+channels = ["skelbiu.lt", "FB Marketplace", "ss.lv", "OLX.pl"]
+
+[gates]
+buy_checks = []
+inspection_checklist = ["powers_on", "no_bios_password", "screen_ok", "keyboard_trackpad_ok", "battery_health_checked", "ports_ok", "no_computrace_mdm"]
+prepare_checks = ["os_reinstalled", "accounts_removed", "cleaned"]
+min_photos = 4
+
+[questions]
+is_sale = ["sale", "wanted", "service", "swap"]
+condition = ["new", "like_new", "good", "worn", "for_parts"]
+lock_status = ["unlocked", "locked", "not_mentioned"]
+stolen_risk = ["low", "high"]
+prepayment_only = ["no", "yes"]
+multiple_items = ["no", "yes"]
+
+# Model list: `aliases` are matched as token sets against the normalised title; the most specific match wins.
+
+[[models]]
+name = "ThinkPad T14 Gen 1"
+aliases = ["t14 gen 1", "t14"]
+
+[[models]]
+name = "ThinkPad T14 Gen 2"
+aliases = ["t14 gen 2", "t14"]
+
+[[models]]
+name = "ThinkPad T14 Gen 3"
+aliases = ["t14 gen 3", "t14"]
+
+[[models]]
+name = "ThinkPad T14 Gen 4"
+aliases = ["t14 gen 4", "t14"]
+
+[[models]]
+name = "ThinkPad T14 Gen 5"
+aliases = ["t14 gen 5", "t14"]
+
+[[models]]
+name = "ThinkPad T14s Gen 1"
+aliases = ["t14s gen 1", "t14s"]
+
+[[models]]
+name = "ThinkPad T14s Gen 2"
+aliases = ["t14s gen 2", "t14s"]
+
+[[models]]
+name = "ThinkPad T14s Gen 3"
+aliases = ["t14s gen 3", "t14s"]
+
+[[models]]
+name = "ThinkPad T14s Gen 4"
+aliases = ["t14s gen 4", "t14s"]
+
+[[models]]
+name = "ThinkPad T14s Gen 5"
+aliases = ["t14s gen 5", "t14s"]
+
+[[models]]
+name = "ThinkPad T16 Gen 1"
+aliases = ["t16 gen 1", "t16"]
+
+[[models]]
+name = "ThinkPad T16 Gen 2"
+aliases = ["t16 gen 2", "t16"]
+
+[[models]]
+name = "ThinkPad T16 Gen 3"
+aliases = ["t16 gen 3", "t16"]
+
+[[models]]
+name = "ThinkPad T15 Gen 1"
+aliases = ["t15 gen 1", "t15"]
+
+[[models]]
+name = "ThinkPad T15 Gen 2"
+aliases = ["t15 gen 2", "t15"]
+
+[[models]]
+name = "ThinkPad X13 Gen 1"
+aliases = ["x13 gen 1", "x13"]
+
+[[models]]
+name = "ThinkPad X13 Gen 2"
+aliases = ["x13 gen 2", "x13"]
+
+[[models]]
+name = "ThinkPad X13 Gen 3"
+aliases = ["x13 gen 3", "x13"]
+
+[[models]]
+name = "ThinkPad X13 Gen 4"
+aliases = ["x13 gen 4", "x13"]
+
+[[models]]
+name = "ThinkPad X13 Gen 5"
+aliases = ["x13 gen 5", "x13"]
+
+[[models]]
+name = "ThinkPad L14 Gen 1"
+aliases = ["l14 gen 1", "l14"]
+
+[[models]]
+name = "ThinkPad L14 Gen 2"
+aliases = ["l14 gen 2", "l14"]
+
+[[models]]
+name = "ThinkPad L14 Gen 3"
+aliases = ["l14 gen 3", "l14"]
+
+[[models]]
+name = "ThinkPad L14 Gen 4"
+aliases = ["l14 gen 4", "l14"]
+
+[[models]]
+name = "ThinkPad L15 Gen 1"
+aliases = ["l15 gen 1", "l15"]
+
+[[models]]
+name = "ThinkPad L15 Gen 2"
+aliases = ["l15 gen 2", "l15"]
+
+[[models]]
+name = "ThinkPad L15 Gen 3"
+aliases = ["l15 gen 3", "l15"]
+
+[[models]]
+name = "ThinkPad L15 Gen 4"
+aliases = ["l15 gen 4", "l15"]
+
+[[models]]
+name = "ThinkPad E14 Gen 1"
+aliases = ["e14 gen 1", "e14"]
+
+[[models]]
+name = "ThinkPad E14 Gen 2"
+aliases = ["e14 gen 2", "e14"]
+
+[[models]]
+name = "ThinkPad E14 Gen 3"
+aliases = ["e14 gen 3", "e14"]
+
+[[models]]
+name = "ThinkPad E14 Gen 4"
+aliases = ["e14 gen 4", "e14"]
+
+[[models]]
+name = "ThinkPad E14 Gen 5"
+aliases = ["e14 gen 5", "e14"]
+
+[[models]]
+name = "ThinkPad E15 Gen 1"
+aliases = ["e15 gen 1", "e15"]
+
+[[models]]
+name = "ThinkPad E15 Gen 2"
+aliases = ["e15 gen 2", "e15"]
+
+[[models]]
+name = "ThinkPad P14s Gen 1"
+aliases = ["p14s gen 1", "p14s"]
+
+[[models]]
+name = "ThinkPad P14s Gen 2"
+aliases = ["p14s gen 2", "p14s"]
+
+[[models]]
+name = "ThinkPad P14s Gen 3"
+aliases = ["p14s gen 3", "p14s"]
+
+[[models]]
+name = "ThinkPad P14s Gen 4"
+aliases = ["p14s gen 4", "p14s"]
+
+[[models]]
+name = "ThinkPad P14s Gen 5"
+aliases = ["p14s gen 5", "p14s"]
+
+[[models]]
+name = "ThinkPad P15s Gen 1"
+aliases = ["p15s gen 1", "p15s"]
+
+[[models]]
+name = "ThinkPad P15s Gen 2"
+aliases = ["p15s gen 2", "p15s"]
+
+[[models]]
+name = "ThinkPad X1 Carbon Gen 5"
+aliases = ["x1 carbon gen 5", "carbon x1 gen 5", "x1c gen 5", "x1 carbon", "carbon x1", "x1 carbon 5th", "carbon x1 5th"]
+
+[[models]]
+name = "ThinkPad X1 Carbon Gen 6"
+aliases = ["x1 carbon gen 6", "carbon x1 gen 6", "x1c gen 6", "x1 carbon", "carbon x1", "x1 carbon 6th", "carbon x1 6th"]
+
+[[models]]
+name = "ThinkPad X1 Carbon Gen 7"
+aliases = ["x1 carbon gen 7", "carbon x1 gen 7", "x1c gen 7", "x1 carbon", "carbon x1", "x1 carbon 7th", "carbon x1 7th"]
+
+[[models]]
+name = "ThinkPad X1 Carbon Gen 8"
+aliases = ["x1 carbon gen 8", "carbon x1 gen 8", "x1c gen 8", "x1 carbon", "carbon x1", "x1 carbon 8th", "carbon x1 8th"]
+
+[[models]]
+name = "ThinkPad X1 Carbon Gen 9"
+aliases = ["x1 carbon gen 9", "carbon x1 gen 9", "x1c gen 9", "x1 carbon", "carbon x1", "x1 carbon 9th", "carbon x1 9th"]
+
+[[models]]
+name = "ThinkPad X1 Carbon Gen 10"
+aliases = ["x1 carbon gen 10", "carbon x1 gen 10", "x1c gen 10", "x1 carbon", "carbon x1", "x1 carbon 10th", "carbon x1 10th"]
+
+[[models]]
+name = "ThinkPad X1 Carbon Gen 11"
+aliases = ["x1 carbon gen 11", "carbon x1 gen 11", "x1c gen 11", "x1 carbon", "carbon x1", "x1 carbon 11th", "carbon x1 11th"]
+
+[[models]]
+name = "ThinkPad X1 Carbon Gen 12"
+aliases = ["x1 carbon gen 12", "carbon x1 gen 12", "x1c gen 12", "x1 carbon", "carbon x1", "x1 carbon 12th", "carbon x1 12th"]
+
+[[models]]
+name = "ThinkPad X1 Yoga Gen 3"
+aliases = ["x1 yoga gen 3", "yoga x1 gen 3", "x1 yoga", "x1 yoga 3th", "yoga x1 3th"]
+
+[[models]]
+name = "ThinkPad X1 Yoga Gen 4"
+aliases = ["x1 yoga gen 4", "yoga x1 gen 4", "x1 yoga", "x1 yoga 4th", "yoga x1 4th"]
+
+[[models]]
+name = "ThinkPad X1 Yoga Gen 5"
+aliases = ["x1 yoga gen 5", "yoga x1 gen 5", "x1 yoga", "x1 yoga 5th", "yoga x1 5th"]
+
+[[models]]
+name = "ThinkPad X1 Yoga Gen 6"
+aliases = ["x1 yoga gen 6", "yoga x1 gen 6", "x1 yoga", "x1 yoga 6th", "yoga x1 6th"]
+
+[[models]]
+name = "ThinkPad X1 Yoga Gen 7"
+aliases = ["x1 yoga gen 7", "yoga x1 gen 7", "x1 yoga", "x1 yoga 7th", "yoga x1 7th"]
+
+[[models]]
+name = "ThinkPad X1 Yoga Gen 8"
+aliases = ["x1 yoga gen 8", "yoga x1 gen 8", "x1 yoga", "x1 yoga 8th", "yoga x1 8th"]
+
+[[models]]
+name = "ThinkPad T470"
+aliases = ["t470"]
+
+[[models]]
+name = "ThinkPad T470s"
+aliases = ["t470s"]
+
+[[models]]
+name = "ThinkPad T480"
+aliases = ["t480"]
+
+[[models]]
+name = "ThinkPad T480s"
+aliases = ["t480s"]
+
+[[models]]
+name = "ThinkPad T490"
+aliases = ["t490"]
+
+[[models]]
+name = "ThinkPad T490s"
+aliases = ["t490s"]
+
+[[models]]
+name = "ThinkPad T495"
+aliases = ["t495"]
+
+[[models]]
+name = "ThinkPad T495s"
+aliases = ["t495s"]
+
+[[models]]
+name = "ThinkPad T580"
+aliases = ["t580"]
+
+[[models]]
+name = "ThinkPad T590"
+aliases = ["t590"]
+
+[[models]]
+name = "ThinkPad X270"
+aliases = ["x270"]
+
+[[models]]
+name = "ThinkPad X280"
+aliases = ["x280"]
+
+[[models]]
+name = "ThinkPad X390"
+aliases = ["x390"]
+
+[[models]]
+name = "ThinkPad X395"
+aliases = ["x395"]
+
+[[models]]
+name = "ThinkPad L470"
+aliases = ["l470"]
+
+[[models]]
+name = "ThinkPad L480"
+aliases = ["l480"]
+
+[[models]]
+name = "ThinkPad L490"
+aliases = ["l490"]
+
+[[models]]
+name = "ThinkPad L580"
+aliases = ["l580"]
+
+[[models]]
+name = "ThinkPad L590"
+aliases = ["l590"]
+
+[[models]]
+name = "ThinkPad E480"
+aliases = ["e480"]
+
+[[models]]
+name = "ThinkPad E490"
+aliases = ["e490"]
+
+[[models]]
+name = "ThinkPad E580"
+aliases = ["e580"]
+
+[[models]]
+name = "ThinkPad E590"
+aliases = ["e590"]
+
+[[models]]
+name = "ThinkPad P52"
+aliases = ["p52"]
+
+[[models]]
+name = "ThinkPad P52s"
+aliases = ["p52s"]
+
+[[models]]
+name = "ThinkPad P53"
+aliases = ["p53"]
+
+[[models]]
+name = "ThinkPad P53s"
+aliases = ["p53s"]
+
+[[models]]
+name = "ThinkPad P72"
+aliases = ["p72"]
+
+[[models]]
+name = "ThinkPad P73"
+aliases = ["p73"]
+
+[[models]]
+name = "ThinkPad A485"
+aliases = ["a485"]
+
+[[models]]
+name = "ThinkPad A285"
+aliases = ["a285"]
+
+[[models]]
+name = "ThinkPad X1 Nano Gen 1"
+aliases = ["x1 nano gen 1", "x1 nano"]
+
+[[models]]
+name = "ThinkPad X1 Nano Gen 2"
+aliases = ["x1 nano gen 2", "x1 nano"]
+
+[[models]]
+name = "ThinkPad X1 Nano Gen 3"
+aliases = ["x1 nano gen 3", "x1 nano"]

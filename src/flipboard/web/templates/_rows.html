@@ -1,0 +1,7 @@
+{% for c in cards %}
+  <tr data-id="{{ c.id }}" tabindex="0" role="button" onclick="openCard({{ c.id }})">
+    <td>#{{ c.id }}</td><td>{{ c.title }}</td><td>{{ c.ask_price|int if c.ask_price else '–' }} €</td>
+    <td>{% if c.profit_est is not none %}{{ c.profit_est|round|int }} €{% endif %}{% if c.profit_real is not none %} real {{ c.profit_real|round|int }} €{% endif %}</td>
+    <td class="reason">{{ c.discard_reason or '' }}</td>
+  </tr>
+{% endfor %}

@@ -1,0 +1,120 @@
+{% set page_title = product.name %}{% macro num(v, suffix="", digits=None) %}{% if v is none %}–{% elif digits is not none %}{{ "%.*f"|format(digits, v) }}{{ suffix }}{% else %}{{ v }}{{ suffix }}{% endif %}{% endmacro %}
+{% macro pct(v) %}{% if v is none %}–{% else %}{{ (v * 100)|round|int }} %{% endif %}{% endmacro %}
+{% macro eur(v) %}{% if v is none %}–{% else %}{{ v|round|int }} €{% endif %}{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2128">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pirikupas">
+<link rel="manifest" href="/static/manifest.webmanifest?v={{ asset_v }}">
+<link rel="apple-touch-icon" href="/static/icon-192.png?v={{ asset_v }}">
+<title>Pirikupas 3000 · {{ page_title }}</title>
+<link rel="stylesheet" href="/static/board.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/larp.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/mobile.css?v={{ asset_v }}">
+<script>if (localStorage.getItem("pirikupas-larp") === "1") document.documentElement.classList.add("larp");</script>
+<script src="/static/htmx.min.js?v={{ asset_v }}"></script>
+</head>
+<body data-tab="">
+<header>
+  <div class="brand">Pirikupas 3000</div>
+  <nav class="tabs">
+    {% for t in tabs %}<span class="tab"><a href="/?tab={{ t.id }}">{{ t.name }}</a></span>{% endfor %}
+  </nav>
+  <a class="settings-link active" href="/market">📈 Market</a>
+  <a class="settings-link" href="/settings">⚙ Settings</a>
+  <button class="larp-toggle secondary" type="button" aria-pressed="false" title="LARP mode: space-station skin, same functions" onclick="toggleLarp(this)">◌ LARP</button>
+</header>
+<main class="market">
+  <p><a href="/market">← Market</a></p>
+  <h2>{{ product.name }} <small class="hint">{{ product.group }} · search “{{ product.query }}”
+    {{ product.price_min or 0 }}–{{ product.price_max or "∞" }} €</small></h2>
+  <p><span class="conf {{ m.confidence|replace(' ', '-') }}">{{ m.confidence }}</span>
+    <span class="hint">{{ m.scans }} scans{% if m.last_scan_at %}, last {{ m.last_scan_at|replace("T", " ") }}{% endif %}
+    {% if m.observed_days %} · {{ m.observed_days }} days observed{% endif %}
+    {% if m.followed %} · {{ m.followed }} listings followed{% endif %}
+    {% if not m.complete and m.scans %} · big market: supply and demand are estimates{% endif %}</span>
+    {% if m.last_error %}<br><span class="neg">{{ m.last_error }}</span>{% endif %}</p>
+  <div class="kpis">
+    <div><small>Supply now</small><b>{{ num(m.supply) }}{% if m.supply_estimated %} ≈{% endif %}</b></div>
+    <div><small>New / week</small><b>{{ num(m.new_per_week) }}</b></div>
+    <div><small>Sold / week</small><b>{{ num(m.demand_per_week) }}{% if m.demand_estimated %} ≈{% endif %}</b></div>
+    <div><small>Days of supply</small><b>{{ num(m.days_of_supply) }}</b></div>
+    <div><small>Median days to sell</small><b>{{ num(m.median_days) }}</b></div>
+    <div><small>Sold within 7 / 30 days</small><b>{{ pct(m.p_sold_7d) }} / {{ pct(m.p_sold_30d) }}</b></div>
+    <div><small>Ask (median)</small><b>{{ eur(m.ask_median) }}</b></div>
+    <div><small>Sold at (median)</small><b>{{ eur(m.sold_median) }}</b></div>
+    <div><small>Buy at (P20)</small><b>{{ eur(m.buy_p20) }}</b></div>
+    <div><small>Margin</small><b class="{{ 'pos' if (m.margin or 0) > 0 else 'neg' if m.margin is not none }}">{{ eur(m.margin) }}</b></div>
+    <div><small>€ / week</small><b>{{ eur(m.opportunity_per_week) }}</b></div>
+    <div><small>Views / day (checked)</small><b>{{ num(m.views_per_day) }}</b></div>
+  </div>
+
+  <h3>Sold ({{ sold|length }})</h3>
+  <div class="table-wrap"><table class="market">
+    <thead><tr><th>Listing</th><th>Sold after (days)</th><th>Last ask</th><th>First ask</th><th>Views</th><th>Saved</th><th>Posted</th></tr></thead>
+    <tbody>{% for r in sold %}<tr>
+      <td><a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ r.title }}</a></td>
+      <td>{% if r.sold_after_hours is not none %}{{ "%.1f"|format(r.sold_after_hours / 24) }}{% else %}–{% endif %}</td>
+      <td>{{ eur(r.price) }}</td><td>{{ eur(r.first_price) }}</td><td>{{ num(r.views) }}</td><td>{{ num(r.bookmarks) }}</td>
+      <td class="text">{{ (r.listed_at or "")[:10] }}</td></tr>{% else %}<tr><td colspan="7" class="text hint">No confirmed sales yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h3>Up now ({{ active|length }} shown, cheapest first)</h3>
+  <div class="table-wrap"><table class="market">
+    <thead><tr><th>Listing</th><th>Ask</th><th>First ask</th><th>Posted</th><th>Followed</th></tr></thead>
+    <tbody>{% for r in active %}<tr>
+      <td><a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ r.title }}</a></td>
+      <td>{{ eur(r.price) }}</td><td>{{ eur(r.first_price) }}</td><td class="text">{{ (r.listed_at or "")[:10] }}</td>
+      <td class="text">{{ "yes" if r.followed else "" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  {% if exits %}<h3>Removed without a sale</h3>
+  <div class="table-wrap"><table class="market">
+    <thead><tr><th>Listing</th><th>Status</th><th>Last ask</th><th>Last seen</th></tr></thead>
+    <tbody>{% for r in exits %}<tr>
+      <td><a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ r.title }}</a></td>
+      <td class="text">{{ r.status }}</td><td>{{ eur(r.price) }}</td><td class="text">{{ r.last_seen[:10] }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% endif %}
+
+  <h3>Scans</h3>
+  <div class="table-wrap"><table class="market">
+    <thead><tr><th>When</th><th>Site total</th><th>Matched</th><th>Whole list read</th><th>Median ask</th></tr></thead>
+    <tbody>{% for s in snaps %}<tr><td class="text">{{ s.observed_at|replace("T", " ") }}</td><td>{{ num(s.total) }}</td>
+      <td>{{ s.matched }}</td><td>{{ "yes" if s.complete else "no" }}</td><td>{{ eur(s.median_price) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</main>
+<nav class="m-nav m-only" aria-label="Main">
+  <a href="/"><span class="m-ico">▦</span>Board</a>
+  <a href="/market" aria-current="page"><span class="m-ico">📈</span>Market</a>
+  <a href="/settings"><span class="m-ico">⚙</span>Settings</a>
+</nav>
+<script src="/static/larp.js?v={{ asset_v }}"></script>
+<script src="/static/mobile.js?v={{ asset_v }}"></script>
+<script>
+// Click a column header to sort; numbers sort numerically, empty cells last.
+document.querySelectorAll("table.market").forEach((table) => {
+  table.querySelectorAll("th").forEach((th, col) => th.addEventListener("click", () => {
+    const dir = th.dataset.sortDir === "desc" ? "asc" : "desc";
+    table.querySelectorAll("th").forEach((h) => delete h.dataset.sortDir);
+    th.dataset.sortDir = dir;
+    const body = table.tBodies[0];
+    const val = (tr) => { const c = tr.cells[col]; const v = c.dataset.v ?? c.textContent.trim();
+      const n = parseFloat(v); return v === "" || v === "–" ? null : isNaN(n) ? v.toLowerCase() : n; };
+    [...body.rows].sort((a, b) => { const x = val(a), y = val(b);
+      if (x === null) return 1; if (y === null) return -1;
+      return (x < y ? -1 : x > y ? 1 : 0) * (dir === "asc" ? 1 : -1); }).forEach((tr) => body.appendChild(tr));
+  }));
+});
+document.querySelectorAll(".market-filters button[data-group]").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".market-filters button[data-group]").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll("table.market tbody tr").forEach((tr) => {
+    tr.hidden = b.dataset.group !== "" && tr.dataset.group !== b.dataset.group; });
+}));
+</script>
+</body>
+</html>

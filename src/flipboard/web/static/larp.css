@@ -1,0 +1,118 @@
+/* LARP mode (html.larp): deep-space command-deck skin. Cosmetic only; larp.js adds the decorations. */
+.larp-toggle { font-family: ui-monospace, monospace; font-size: 12px; padding: 3px 9px; letter-spacing: .08em; }
+.larp-x { display: none; }
+
+html.larp {
+  --bg: rgba(6, 12, 28, .78); --panel: rgba(8, 18, 40, .82); --ink: #cfe9ff; --muted: #6fa3c7; --line: rgba(0, 229, 255, .28);
+  --accent: #00e5ff; --button: #0b3a5c; --good: #39ff9f; --bad: #ff3d7f; --warn: #ffc23d; --human: rgba(120, 40, 200, .22);
+  --bad-bg: rgba(255, 61, 127, .14); --bad-fill: #8a1240;
+  --glow: 0 0 6px rgba(0, 229, 255, .55), 0 0 18px rgba(0, 229, 255, .18);
+  color-scheme: dark;
+}
+html.larp body { background: #02040c; font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 12.5px; padding-bottom: 26px; }
+html.larp .larp-x { display: revert; }
+html.larp body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 30;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px),
+              radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .55)); }
+html.larp .larp-stars { display: block; position: fixed; inset: 0; z-index: -1; }
+
+/* header */
+html.larp header { background: linear-gradient(90deg, rgba(0, 40, 70, .85), rgba(40, 0, 70, .85));
+  border-bottom: 1px solid var(--accent); box-shadow: var(--glow); }
+html.larp .brand { font-family: "Orbitron", "Eurostile", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .25em;
+  color: var(--accent); text-shadow: var(--glow); display: grid; line-height: 1.1; animation: larp-flicker 6s infinite; }
+html.larp .brand small { font-size: 8.5px; letter-spacing: .18em; color: #c77dff; text-shadow: none; }
+html.larp .tabs .tab { border: 1px solid var(--line); border-radius: 0; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); padding: 4px 14px; }
+html.larp .tabs .tab.active { background: linear-gradient(90deg, #005f73, #5a189a); }
+html.larp .larp-toggle[aria-pressed="true"] { background: linear-gradient(90deg, #ff006e, #8338ec); box-shadow: 0 0 12px #ff006e;
+  animation: larp-pulse 1.6s infinite; }
+
+/* controls */
+html.larp button:not(.icon):not(.close) { background: linear-gradient(180deg, #0e4a70, #062a44); border: 1px solid var(--accent);
+  border-radius: 0; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; font-size: 11px;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+html.larp button:not(.icon):not(.close):hover { background: var(--accent); color: #02040c; box-shadow: var(--glow); }
+html.larp button.secondary:not(.icon) { background: transparent; color: #c77dff; border-color: #c77dff; }
+html.larp input, html.larp textarea, html.larp select { background: rgba(0, 10, 25, .9); border-color: var(--line); border-radius: 0;
+  color: var(--good); font-family: inherit; caret-color: var(--good); }
+html.larp label { text-transform: uppercase; letter-spacing: .1em; font-size: 10px; }
+html.larp .search-popover, html.larp .add-tab form { border: 1px solid var(--accent); border-radius: 0; box-shadow: var(--glow), 0 0 60px #000; }
+
+/* status + stats become telemetry */
+html.larp .statusbar { background: rgba(0, 8, 20, .85); border-bottom: 1px solid var(--line); text-transform: uppercase; letter-spacing: .06em; }
+html.larp .statusbar .worker.alive { color: var(--good); text-shadow: 0 0 6px var(--good); }
+html.larp .chip { border-radius: 0; }
+html.larp .chip.ok i { background: var(--good); box-shadow: 0 0 6px var(--good); animation: larp-pulse 2s infinite; }
+html.larp .health { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; }
+html.larp .health span::before { content: "▸ "; color: var(--accent); }
+html.larp .stats div:not(.jobs) { border: 1px solid var(--line); padding: 4px 10px; background: rgba(0, 20, 40, .6);
+  position: relative; min-width: 110px; }
+html.larp .stats div:not(.jobs)::before { content: "◢"; position: absolute; right: 2px; bottom: 0; color: var(--accent); font-size: 9px; }
+html.larp .stats b { color: var(--good); text-shadow: 0 0 8px var(--good); font-size: 18px; }
+html.larp .stats small { text-transform: uppercase; font-size: 9px; letter-spacing: .12em; }
+html.larp .job { border-radius: 0; background: transparent; }
+html.larp .banner { background: rgba(255, 194, 61, .12); color: var(--warn); border: 1px solid var(--warn); border-radius: 0; }
+html.larp .banner.red { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); animation: larp-alarm 1.2s infinite; }
+
+/* board */
+html.larp .lane h2 { color: #c77dff; letter-spacing: .3em; text-shadow: 0 0 8px #8338ec; }
+html.larp .lane h2::before { content: "⟁ "; }
+html.larp .lane h2::after { content: " ─────────────── SECTOR LOCKED"; color: var(--line); font-size: 9px; letter-spacing: .1em; }
+html.larp .column { border-radius: 0; border-color: var(--line); backdrop-filter: blur(3px);
+  box-shadow: inset 0 0 22px rgba(0, 229, 255, .07); }
+html.larp .column h3 { text-transform: uppercase; letter-spacing: .12em; font-size: 11px; color: var(--accent);
+  border-bottom: 1px dashed var(--line); }
+html.larp .count { color: var(--good); }
+html.larp .count::before { content: "n="; opacity: .6; }
+html.larp .card { border-radius: 0; background: rgba(0, 14, 32, .85); position: relative;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+html.larp .card:hover { border-color: var(--accent); box-shadow: var(--glow); }
+html.larp .card > img { border-radius: 0; filter: saturate(.6) hue-rotate(160deg) contrast(1.15); mix-blend-mode: screen; }
+html.larp .card:hover > img { filter: none; mix-blend-mode: normal; }
+html.larp .larp-tag { font-size: 9px; letter-spacing: .08em; color: #c77dff; opacity: .85; }
+html.larp .card .title { color: #e8f6ff; }
+html.larp .prices span[title="ask"]::before { content: "Δ₀ "; color: var(--muted); }
+html.larp .prices span[title="target"]::before { content: "Ω "; color: var(--muted); }
+html.larp .profit { text-shadow: 0 0 8px currentColor; }
+html.larp .badge, html.larp .flags span { border-radius: 0; background: transparent; border: 1px solid currentColor; }
+html.larp .badge { color: var(--accent); }
+html.larp .badge.ok { color: var(--good); }
+html.larp .badge.bad { color: var(--bad); }
+html.larp .badge.ai { color: #c77dff; }
+html.larp .badge.wait { color: var(--warn); }
+html.larp .card.busy { animation: larp-pulse 1s infinite; }
+html.larp .collapsed summary { text-transform: uppercase; letter-spacing: .1em; }
+html.larp .collapsed td { border-color: var(--line); }
+
+/* card panel */
+html.larp .panel { background: rgba(4, 10, 24, .95); border-left: 1px solid var(--accent); box-shadow: -10px 0 40px rgba(0, 229, 255, .2); }
+html.larp .panel h2 { color: var(--accent); text-shadow: var(--glow); }
+html.larp .panel h3 { color: #c77dff; letter-spacing: .2em; }
+html.larp .panel h3::before { content: "// "; color: var(--line); }
+html.larp .chat .msg, html.larp .copy pre, html.larp form.move { border-radius: 0; }
+html.larp .toast { border-radius: 0; background: #00e5ff; color: #02040c; font-weight: 700; text-transform: uppercase; box-shadow: var(--glow); }
+
+/* HUD overlay */
+html.larp .larp-hud { position: fixed; right: 12px; bottom: 34px; width: 300px; z-index: 9; pointer-events: none;
+  display: grid; grid-template-columns: 90px 1fr; gap: 8px; padding: 8px; font-size: 9.5px; color: var(--accent);
+  background: rgba(0, 8, 20, .72); border: 1px solid var(--line); box-shadow: var(--glow); }
+html.larp .larp-radar svg { width: 90px; height: 90px; fill: none; stroke: rgba(0, 229, 255, .45); stroke-width: .6; }
+html.larp .larp-radar .sweep { fill: rgba(0, 229, 255, .25); stroke: none; transform-origin: 50px 50px; animation: spin 2.4s linear infinite; }
+html.larp .larp-meters { display: grid; gap: 3px; align-content: start; }
+html.larp .larp-meters div { display: grid; grid-template-columns: 54px 1fr 42px; gap: 4px; align-items: center; }
+html.larp .larp-meters i { height: 4px; background: rgba(0, 229, 255, .12); }
+html.larp .larp-meters b { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), #ff006e); transition: width .6s; }
+html.larp .larp-meters em { font-style: normal; text-align: right; color: var(--good); }
+html.larp .larp-log { grid-column: 1 / -1; margin: 0; height: 150px; overflow: hidden; white-space: pre; font: inherit;
+  color: rgba(57, 255, 159, .8); mask-image: linear-gradient(transparent, #000 35%); }
+html.larp .larp-ticker { position: fixed; left: 0; right: 0; bottom: 0; height: 22px; z-index: 9; overflow: hidden; white-space: nowrap;
+  background: rgba(0, 0, 0, .85); border-top: 1px solid var(--line); color: rgba(0, 229, 255, .6); font-size: 10px; line-height: 22px; }
+html.larp .larp-ticker span { display: inline-block; padding-left: 100%; animation: larp-scroll 90s linear infinite; }
+@media (max-width: 900px) { html.larp .larp-hud { display: none; } }
+
+@keyframes larp-flicker { 0%, 92%, 100% { opacity: 1; } 93% { opacity: .4; } 94% { opacity: 1; } 96% { opacity: .6; } }
+@keyframes larp-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes larp-alarm { 0%, 100% { box-shadow: 0 0 0 transparent; } 50% { box-shadow: 0 0 14px var(--bad); } }
+@keyframes larp-scroll { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { html.larp *, html.larp *::before { animation: none !important; } }

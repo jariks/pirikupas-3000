@@ -1,0 +1,25 @@
+{% set a = activity %}
+<div class="statusbar">
+  <span class="worker {{ 'alive' if a.alive else 'dead' }}" title="{{ 'last update ' ~ (a.at or 'never') }}">
+    {% if not a.alive %}<b>● Worker not responding</b>{% if a.at %} since {{ a.at[11:16] }}{% endif %}
+    {% elif a.text and a.text != 'Idle' %}<span class="spinner"></span> {{ a.text }}{% if a.age_s and a.age_s > 20 %} <small>· {{ (a.age_s // 60)|int }}m {{ (a.age_s % 60)|int }}s</small>{% endif %}
+    {% else %}● Idle{% endif %}
+  </span>
+  <span class="queues">
+    <span title="searches queued or running">🔎 {{ queues.searches }}</span>
+    <span title="listings waiting to be evaluated">⏳ {{ queues.evaluations }}</span>
+    <span title="messages waiting to be sent">✉ {{ queues.messages }}</span>
+    {% if queues.uncertain %}<span class="bad" title="messages that failed or are not confirmed: open the card">⚠ {{ queues.uncertain }}</span>{% endif %}
+  </span>
+  <span class="checks">
+    {% for name, label, r in checks %}
+      {% set st = 'stale' if r.stale and r.status not in ('off', 'unknown') else r.status %}
+      <span class="chip {{ r.status }} {{ 'stale' if r.stale }}" data-check="{{ name }}"
+            title="{{ label }}: {{ r.status }} · {{ r.detail }}{% if r.checked_at %} · checked {{ r.checked_at[11:16] }}{% endif %}{% if r.stale %} · STALE: not re-checked recently{% endif %}{% if r.since and r.status == 'down' %} · down since {{ r.since[11:16] }}{% endif %}"><i></i>{{ r.short or label }}{% if r.stale and r.checked_at %} <small>(stale {{ r.checked_at[11:16] }})</small>{% elif r.stale %} <small>(not checked)</small>{% endif %}</span>
+    {% endfor %}
+    <button class="icon" title="Check connections now" aria-label="Check connections now" onclick="checkNow(this)">↻</button>
+  </span>
+</div>
+{% for b in banners %}
+  <div class="banner red status-banner"><b>{{ b.text }}</b><br><small>Paused: {{ b.affects }}. Fix: {{ b.fix }}</small></div>
+{% endfor %}

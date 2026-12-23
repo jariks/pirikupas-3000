@@ -1,0 +1,220 @@
+{% set c = card %}{% set f = c.facts or {} %}
+<div class="panel-head">
+  <span class="stage">{{ LABEL[c.stage] }}</span>
+  <button class="close" onclick="closePanel()">×</button>
+</div>
+<h2>{{ c.title }}</h2>
+{% set pf = platform(c.source_url) %}
+<p>{% if pf.icon %}<img class="platform" width="12" height="12" src="{{ pf.icon }}" alt="">{% endif %}<a href="{{ c.source_url }}" target="_blank" rel="noopener">Open on {{ pf.title }} ↗</a>
+  · #{{ c.id }} · {{ tab.name if tab else section.title }}{% if c.location %} · 📍 {{ c.location }}{% endif %}</p>
+{% if error %}<div class="banner red">{{ error }}</div>{% endif %}
+{% if c.needs_review %}<div class="banner">Needs review: {{ c.review_reason }}</div>{% endif %}
+{% if c.discard_reason %}<div class="banner">Discarded: {{ c.discard_reason }}</div>{% endif %}
+{% for t in delist %}
+  <div class="banner red">Remove the listing on <b>{{ t.channel }}</b> <a href="{{ t.url }}" target="_blank" rel="noopener">open</a>
+    <button onclick="act('/delist/{{ t.id }}/confirm', {{ c.id }})">Removed</button></div>
+{% endfor %}
+
+{% if c.photos %}<div class="photos">{% for p in c.photos[:6] %}<img src="{{ p }}" alt="" referrerpolicy="no-referrer">{% endfor %}</div>{% endif %}
+
+<table class="kv">
+  <tr><th>Ask</th><td>{{ c.ask_price or '–' }} €</td><th>Target</th><td>{{ c.target_price or '–' }} €</td></tr>
+  <tr><th>Profit est.</th><td>{{ c.profit_est if c.profit_est is not none else '–' }} €</td><th>Costs est.</th><td>{{ c.costs_est or '–' }} €</td></tr>
+  <tr><th>Floor</th><td>{{ c.floor_price or '–' }} €</td><th>Quick sale</th><td>{{ c.quick_sale_price or '–' }} €</td></tr>
+  <tr><th>Comparables</th><td>{{ c.comps_n or 0 }}</td><th>Valuation conf.</th><td>{{ c.valuation_confidence or '–' }}</td></tr>
+  <tr><th>Identity P</th><td>{{ c.facts_confidence or '–' }}</td><th>Ceiling</th><td>{{ c.ceiling_price or '–' }}</td></tr>
+  {% if c.offer_cap %}<tr><th>Offer cap</th><td>{{ c.offer_cap }} €</td><th>Total cap</th><td>{{ c.total_cap }} €</td></tr>{% endif %}
+  {% if c.real_cost %}<tr><th>Real cost</th><td>{{ c.real_cost }} €</td><th>Days held</th><td>{{ c.days_held }}</td></tr>{% endif %}
+  {% if c.sold_price %}<tr><th>Sold</th><td>{{ c.sold_price }} € ({{ c.sold_channel or '?' }})</td><th>Real profit</th><td>{{ c.profit_real if c.profit_real is not none else '–' }}</td></tr>{% endif %}
+</table>
+{% set sp = c.seller or {} %}
+<h3>Seller profile</h3>
+{% if sp %}
+  <table class="kv profile">
+    <tr><th>Seller</th><td>{% if sp.profile_url %}<a href="{{ sp.profile_url }}" target="_blank" rel="noopener">{{ sp.name or '–' }}</a>{% else %}{{ sp.name or '–' }}{% endif %}{% if sp.verified %} <span class="ok" title="Verified on Skelbiu">✔ verified</span>{% endif %}
+        {% if sp.rating is not none and sp.reviews %} · ★ {{ sp.rating }} ({{ sp.reviews }}){% endif %}</td>
+        <th>Registered</th><td>{{ sp.registered or '–' }}</td></tr>
+    <tr><th>Ads posted</th><td>{{ sp.ads_posted if sp.ads_posted is not none else '–' }}</td>
+        <th>Location</th><td>{{ c.location or '–' }}</td></tr>
+    <tr><th>Views</th><td>{{ sp.views if sp.views is not none else '–' }}</td>
+        <th>Bookmarks</th><td>{{ sp.bookmarks if sp.bookmarks is not none else '–' }}</td></tr>
+    {% if sp.renewed %}<tr><th>Renewed</th><td colspan="3">{{ sp.renewed }}</td></tr>{% endif %}
+    {% if sp.params %}<tr><th>Details</th><td colspan="3">{{ sp.params|join(' · ') }}</td></tr>{% endif %}
+  </table>
+  {% if sp.ads_posted and sp.ads_posted > 50 %}<p class="hint">Many ads posted: likely a trader or shop, not a private seller.</p>{% endif %}
+  {% if same_seller %}
+    <p class="hint">Other cards from {{ sp.name }}:
+      {% for o in same_seller %}<a href="#" onclick="openCard({{ o.id }});return false">#{{ o.id }} {{ o.title[:30] }} ({{ o.ask_price|int if o.ask_price else '–' }} €)</a>{{ ', ' if not loop.last }}{% endfor %}</p>
+  {% endif %}
+  <small>Loaded {{ sp.fetched_at or '' }} · <a href="#" onclick="act('/card/{{ c.id }}/profile', {{ c.id }});return false">refresh</a></small>
+{% else %}
+  <button class="secondary" onclick="act('/card/{{ c.id }}/profile', {{ c.id }})">Load seller profile</button>
+{% endif %}
+{% if c.description %}<details class="description"><summary>Description</summary><p>{{ c.description }}</p></details>{% endif %}
+
+{% if f %}<p class="facts">{% for k, v in f.items() if v not in (none, [], false) and k != 'model_candidates' %}<b>{{ k }}</b> {{ v }} · {% endfor %}</p>{% endif %}
+{% if c.flags %}<div class="flags">{% for fl in c.flags %}<span>{{ fl }}</span>{% endfor %}</div>{% endif %}
+
+{% if c.last_offer or c.last_seller_intent %}
+<table class="kv">
+  <tr><th>Our last offer</th><td>{{ c.last_offer|int if c.last_offer else '–' }} €</td><th>Seller asks</th><td>{{ c.seller_price|int if c.seller_price else '–' }} €</td></tr>
+  {% if c.last_seller_intent %}<tr><th>Seller reply</th><td colspan="3">{{ c.last_seller_intent }} ({{ '%.2f'|format(c.intent_p or 0) }})</td></tr>{% endif %}
+</table>
+{% endif %}
+
+{% set pname = pf.title %}
+{% if c.stage == 'candidate' %}
+  <h3>Approve and contact the seller</h3>
+  <form class="approve" method="post" action="/card/{{ c.id }}/approve" onsubmit="event.preventDefault(); submitApprove(this, {{ c.id }})">
+    <button type="submit" name="noop" value="1" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></button>  {# first submit button = what Enter triggers: never "send" #}
+    <div class="row">
+      <label>Offer cap € <input name="offer_cap" type="number" step="1" value="{{ (c.offer_cap or defaults.offer_cap or '')|int if (c.offer_cap or defaults.offer_cap) else '' }}"></label>
+      <label>Total cap € <input name="total_cap" type="number" step="1" value="{{ (c.total_cap or defaults.total_cap or '')|int if (c.total_cap or defaults.total_cap) else '' }}"></label>
+    </div>
+    <label>First message <textarea name="first_message" rows="3">{{ c.first_message or defaults.first_message or message or '' }}</textarea></label>
+    <label class="check"><input type="checkbox" name="auto_negotiate" {{ 'checked' if (c.auto_negotiate if c.auto_negotiate is not none else auto_default) }}>
+      Let the AI negotiate within the cap (up to {{ max_auto }} replies; buying stays with you)</label>
+    {% if c.platform == 'vinted' %}<small class="hint">Vinted: delivery and payment go through Vinted, so the AI never asks about address or shipping.</small>{% endif %}
+    <div class="row">
+      {% if messaging %}<button name="send" value="1">Approve &amp; send via {{ pname }}</button>{% endif %}
+      <button class="{{ 'secondary' if messaging }}" name="noop" value="1">Approve only</button>
+    </div>
+    <div class="errors"></div>
+  </form>
+{% elif c.stage == 'approved' %}
+  <h3>First message</h3>
+  <form class="approve" method="post" action="/card/{{ c.id }}/approve" onsubmit="event.preventDefault(); submitApprove(this, {{ c.id }})">
+    <button type="submit" name="noop" value="1" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></button>  {# first submit button = what Enter triggers: never "send" #}
+    <textarea name="first_message" rows="3">{{ message or '' }}</textarea>
+    <label class="check"><input type="checkbox" name="auto_negotiate" {{ 'checked' if c.auto_negotiate }}> Let the AI negotiate within the cap</label>
+    <div class="row">
+      {% if messaging %}<button name="send" value="1">Send via {{ pname }}</button>{% endif %}
+      <button class="secondary" name="noop" value="1">Save</button>
+    </div>
+    {% if not messaging %}<small>Messaging is off on the server: copy the text and send it yourself, then drag the card to Contacted.</small>{% endif %}
+    <div class="errors"></div>
+  </form>
+{% endif %}
+{% if c.stage in ('contacted', 'negotiating') %}
+  <form class="auto-toggle" method="post" action="/card/{{ c.id }}/auto" onsubmit="return false">
+    <label class="check"><input type="checkbox" {{ 'checked' if c.auto_negotiate }} onchange="toggleAuto({{ c.id }}, this.checked)">
+      AI negotiates within the {{ c.offer_cap|int if c.offer_cap else '–' }} € cap</label>
+    <small>{{ c.auto_messages or 0 }}/{{ max_auto }} automatic replies used</small>
+  </form>
+{% endif %}
+{% if c.stage == 'agreed' %}
+  <div class="banner">Agreed at {{ c.agreed_price|int if c.agreed_price else '–' }} €. Buying is up to you:
+    {% if c.platform == 'vinted' %}buy it through Vinted's checkout (Vinted handles delivery).
+    {% else %}arrange payment and pickup or shipping.{% endif %} Then drag the card to Bought.</div>
+  {% if c.platform != 'vinted' and delivery_address %}
+    <div class="copy"><pre id="addr">{{ delivery_address }}</pre><button onclick="copyText('addr')">Copy delivery details</button></div>
+  {% endif %}
+{% endif %}
+
+{% for o in outbox if o.status != 'sent' %}
+  <div class="banner {{ 'red' if o.status in ('failed', 'uncertain') }}">
+    Message {{ 'waiting to be sent' if o.status == 'pending' else o.status }}{% if o.last_error %} ({{ o.last_error[:160] }}){% endif %}: “{{ o.payload.text[:100] }}”
+    {% if o.status in ('failed', 'uncertain', 'sending') %}
+      <form class="inline" method="post" action="/card/{{ c.id }}/send" onsubmit="event.preventDefault(); submitSend(this, {{ c.id }})">
+        <input type="hidden" name="text" value="{{ o.payload.text }}"><input type="hidden" name="chat_id" value="{{ o.payload.chat_id or '' }}">
+        <button title="Skipped if the chat already shows this message">Send again</button>
+      </form>
+      {% if o.status != 'failed' %}<button class="secondary" onclick="act('/outbox/{{ o.id }}/mark-sent', {{ c.id }})">It's in the chat: mark sent</button>{% endif %}
+    {% endif %}
+  </div>
+{% endfor %}
+
+{% for ch in chats %}
+  <h3>Chat with {{ 'seller' if ch.side == 'buy' else 'buyer' }}{% if ch.intent %} · {{ ch.intent }}{% if ch.intent_p %} ({{ '%.2f'|format(ch.intent_p) }}){% endif %}{% endif %}{% if ch.price is not none %} · {{ ch.price|int }} €{% endif %}</h3>
+  {% if ch.flag == 'scam' %}<div class="banner red">Possible scam. Don't click links or move to another app. No reply drafted.</div>{% endif %}
+  <div class="chat">{% for m in ch.messages %}<div class="msg {{ 'mine' if m.mine }}">{{ m.text }}</div>{% endfor %}</div>
+  {% if messaging %}
+    <form method="post" action="/card/{{ c.id }}/send" onsubmit="event.preventDefault(); submitSend(this, {{ c.id }})">
+      <input type="hidden" name="chat_id" value="{{ ch.chat_id }}">
+      <textarea name="text" rows="2" placeholder="Reply">{{ ch.draft or '' }}</textarea>
+      <button>Send</button>{% if ch.draft %} <small>Suggested reply: check it before sending.</small>{% endif %}
+      <div class="errors"></div>
+    </form>
+  {% endif %}
+{% endfor %}
+{% if messaging and not chats and c.stage in ('contacted', 'negotiating') %}
+  <h3>Message the seller</h3>
+  <form method="post" action="/card/{{ c.id }}/send" onsubmit="event.preventDefault(); submitSend(this, {{ c.id }})">
+    <textarea name="text" rows="2"></textarea><button>Send</button><div class="errors"></div>
+  </form>
+{% endif %}
+
+{% include '_resale.html' %}
+
+{% if c.draft and not resale %}
+  <h3>Listing draft</h3>
+  <div class="copy"><pre id="d-title">{{ c.draft.title }}</pre><button onclick="copyText('d-title')">Copy</button></div>
+  <div class="copy"><pre id="d-desc">{{ c.draft.description }}</pre><button onclick="copyText('d-desc')">Copy</button></div>
+  <div class="copy"><pre id="d-price">{{ c.list_price|int if c.list_price }}</pre><button onclick="copyText('d-price')">Copy price</button></div>
+{% endif %}
+
+{# Checklists for the next physical steps #}
+{% set ins = c.inspection or {} %}
+{% if c.stage == 'agreed' and section.buy_checks %}{% set checks = section.buy_checks %}
+{% elif c.stage == 'bought' %}{% set checks = section.inspection_checklist %}
+{% elif c.stage == 'inspected' %}{% set checks = section.prepare_checks %}
+{% else %}{% set checks = [] %}{% endif %}
+
+<h3>Next step</h3>
+{% for t in targets if not (t == 'approved' and c.stage == 'candidate') and not (t == 'listed' and resale) %}
+  {% set fields = FORM_FIELDS.get(t, []) %}
+  {% set blocked = blockers[t] %}
+  <form class="move {{ 'wanted' if t == want }}" method="post" action="/card/{{ c.id }}/move" onsubmit="event.preventDefault(); submitMove(this, {{ c.id }})">
+    <input type="hidden" name="to" value="{{ t }}">
+    {% for name, label, typ in fields %}
+      {% if typ == 'checkbox' %}
+        <label class="check"><input type="checkbox" name="{{ name }}" {{ 'checked' if c[name] }}> {{ label }}</label>
+      {% else %}
+        <label>{{ label }} <input name="{{ name }}" type="{{ typ }}" step="any" value="{{ c[name] if c[name] is not none else '' }}"></label>
+      {% endif %}
+    {% endfor %}
+    {% if fields|selectattr(2, 'equalto', 'checkbox')|list %}<input type="hidden" name="_bools" value="{{ fields|selectattr(2, 'equalto', 'checkbox')|map(attribute=0)|join(',') }}">{% endif %}
+    {% if t in ('bought', 'inspected', 'prepared') %}
+      {% for ch in checks %}<label class="check"><input type="checkbox" name="check:{{ ch }}" {{ 'checked' if ins.get(ch) }}> {{ ch|replace('_', ' ') }}</label>{% endfor %}
+      <input type="hidden" name="_checks" value="{{ checks|join(',') }}">
+      {% if t == 'prepared' %}<label>Photos taken <input name="photos_taken" type="number" min="0" value="{{ ins.get('photos_taken', 0) }}"></label>{% endif %}
+    {% endif %}
+    {% if t == 'listed' %}
+      {% for ch in section.channels %}<label>{{ ch }} URL <input name="channel:{{ ch }}" type="url" value="{% for x in c.channels or [] if x.name == ch %}{{ x.url }}{% endfor %}"></label>{% endfor %}
+    {% endif %}
+    {% if t == 'reserved' %}<small>Floor {{ (c.quick_sale_price if c.stage == 'liquidate' else c.floor_price) or '–' }} €</small>{% endif %}
+    <button class="{{ 'secondary' if t in ('archived', 'discarded', 'lost') }}">→ {{ LABEL[t] }}</button>
+    {% if blocked and not fields and t not in ('bought', 'inspected', 'prepared', 'listed') %}<small class="why">{{ blocked|join('; ') }}</small>{% endif %}
+    <div class="errors"></div>
+  </form>
+{% endfor %}
+{% if c.stage in ('found', 'discarded') %}
+  <button onclick="act('/card/{{ c.id }}/reevaluate', {{ c.id }})">Re-evaluate</button>
+{% endif %}
+{% if c.needs_review and c.stage not in ('found', 'prepared') %}
+  <form method="post" action="/card/{{ c.id }}/update" onsubmit="event.preventDefault(); submitUpdate(this, {{ c.id }})"><input type="hidden" name="needs_review" value="false"><input type="hidden" name="review_reason" value=""><button class="secondary">Dismiss review flag</button></form>
+{% endif %}
+{% if c.stage == 'prepared' and c.needs_review %}
+  <form method="post" action="/card/{{ c.id }}/update" onsubmit="event.preventDefault(); submitUpdate(this, {{ c.id }})"><input type="hidden" name="needs_review" value="false"><input type="hidden" name="review_reason" value=""><button>Retry draft</button></form>
+{% endif %}
+{% if c.stage in ('drafted', 'listed', 'liquidate') and not resale %}
+  <form method="post" action="/card/{{ c.id }}/update" onsubmit="event.preventDefault(); submitUpdate(this, {{ c.id }})">
+    <label>List price € <input name="list_price" type="number" step="1" value="{{ c.list_price|int if c.list_price }}"></label>
+    <button class="secondary">Save price</button><div class="errors"></div>
+  </form>
+{% endif %}
+
+<h3>Note</h3>
+<form method="post" action="/card/{{ c.id }}/note" onsubmit="event.preventDefault(); submitNote(this, {{ c.id }})"><textarea name="text" rows="2"></textarea><button class="secondary">Add note</button></form>
+
+<h3>History</h3>
+<ul class="events">
+{% for e in events %}
+  <li><small>{{ e.at }} · {{ e.actor }}</small> <b>{{ e.kind }}</b>
+    {% if e.from_stage or e.to_stage %}{{ e.from_stage or '' }} → {{ e.to_stage }}{% endif %}
+    {% if e.kind == 'decision' %}<span class="decisions">{% for q, d in e.data.items() %}{{ q }}={{ d.choice }} ({{ '%.2f'|format(d.confidence) }}) {% endfor %}</span>
+    {% elif e.kind == 'note' %}{{ e.data.text }}
+    {% elif e.data and e.data.fields %}<small class="fields">{{ e.data.fields|tojson|truncate(300) }}</small>{% endif %}
+  </li>
+{% endfor %}
+</ul>

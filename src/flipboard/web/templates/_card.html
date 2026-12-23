@@ -1,0 +1,26 @@
+<div class="card {{ 'review' if c.needs_review }} {{ 'pending' if c.stage == 'found' and c.eval_status == 'pending' }} {{ 'busy' if busy_card == c.id }}" data-id="{{ c.id }}" onclick="openCard({{ c.id }})">
+  {% if c.stage in ('found', 'candidate') %}<button class="icon discard" title="Discard (x)" aria-label="Discard" onclick="event.stopPropagation(); discardCard({{ c.id }}, this)">✕</button>{% endif %}
+  {% if c.photos %}<img src="{{ c.photos[0] }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+  {% set pf = platform(c.source_url) %}
+  <div class="title">{% if pf.icon %}<img class="platform" width="12" height="12" src="{{ pf.icon }}" alt="{{ pf.title }}" title="{{ pf.title }}">{% endif %}{{ c.title }}</div>
+  {% if c.location or c.stage in ('found', 'candidate') %}<div class="location">{% if c.location %}📍 {{ c.location }}{% endif %}{% if c.stage in ('found', 'candidate') %}<span class="age" title="found {{ c.created_at }}">{{ c.created_at|ago }}</span>{% endif %}</div>{% endif %}
+  {% if c.resale_note %}<div class="badges"><span class="badge wait">{{ c.resale_note }}</span></div>{% endif %}
+  {% if busy_card == c.id %}<div class="badges"><span class="badge busy"><span class="spinner"></span> evaluating now</span></div>{% endif %}
+  {% set bs = (badges or {}).get(c.id, []) %}
+  {% if bs %}<div class="badges">{% for cls, text, tip in bs if not (busy_card == c.id and cls == 'wait' and text.startswith('⏳')) %}<span class="badge {{ cls }}" title="{{ tip }}">{{ text }}</span>{% endfor %}</div>{% endif %}
+  {% set f = c.facts or {} %}
+  <div class="facts">
+    {% if f.ram_gb %}{{ f.ram_gb }} GB RAM · {% endif %}{% if f.storage_gb %}{{ f.storage_gb }} GB · {% endif %}{% if f.condition %}{{ f.condition }} · {% endif %}{% if f.battery_pct %}🔋{{ f.battery_pct }}% · {% endif %}{% if c.comps_n %}{{ c.comps_n }} comps{% endif %}
+  </div>
+  <div class="prices">
+    <span title="ask">{{ (c.agreed_price or c.real_cost or c.ask_price)|int if (c.agreed_price or c.real_cost or c.ask_price) else '–' }} €</span>
+    {% if c.target_price %}→ <span title="target">{{ c.target_price|round|int }} €</span>{% endif %}
+    {% if c.profit_est is not none %}<span class="profit {{ 'neg' if c.profit_est < 0 }}">+{{ c.profit_est|round|int }} €</span>{% endif %}
+  </div>
+  {% if c.list_price and c.stage in ('drafted', 'listed', 'liquidate', 'reserved') %}<div class="facts">list {{ c.list_price|int }} € · floor {{ (c.floor_price or 0)|int }} €</div>{% endif %}
+  {% if c.days_held is not none %}<div class="facts">{{ c.days_held }} days held</div>{% endif %}
+  {% set soft = (c.flags or [])|reject('in', ['text:swap_only'])|list %}
+  {% if soft %}<div class="flags">{% for fl in soft %}<span>{{ fl }}</span>{% endfor %}</div>{% endif %}
+  {% if c.stage in ('contacted', 'negotiating') and c.last_seller_intent %}<div class="intent">seller: {{ c.last_seller_intent }}{% if c.seller_price %} {{ c.seller_price|int }} €{% endif %}</div>{% endif %}
+  {% if c.needs_review %}<div class="review-reason">{{ c.review_reason }}</div>{% endif %}
+</div>
