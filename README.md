@@ -22,18 +22,16 @@ uv run python scripts/demo.py     # http://127.0.0.1:8000
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[Search<br>Skelbiu + Vinted] --> B[Evaluate<br>facts, comparables, profit]
-    B -->|good margin| C[Discord alert]
-    B -->|too little profit<br>or red flag| X[Discarded<br>with the reason]
-    C --> D{You approve<br>price cap + message}
-    D --> E[Negotiate<br>within the cap]
-    E --> F{You buy<br>and inspect}
-    F --> G[Prepare listing<br>text, photos, price]
-    G --> H{You approve<br>publishing}
-    H --> I[Sell<br>and record real profit]
-```
+1. **Search.** The worker checks Skelbiu and Vinted for new listings.
+2. **Evaluate.** It reads each listing, compares it with similar ones and estimates the profit. Weak or risky listings are
+   discarded with the reason.
+3. **Alert.** Good margins are posted to Discord.
+4. 👤 **You approve** the price cap and the first message.
+5. **Negotiate.** Replies are read and answered within your cap, by you or by the AI.
+6. 👤 **You buy** and inspect the item.
+7. **Prepare.** The app drafts the listing: text, photos and price.
+8. 👤 **You approve** publishing.
+9. **Sell.** The board tracks the item until it is sold and records the real profit.
 
 ## Features
 
